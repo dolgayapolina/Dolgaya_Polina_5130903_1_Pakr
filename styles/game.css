@@ -132,6 +132,15 @@
     box-shadow: 0 0 8px 2px var(--red);
 }
 
+@keyframes drift {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50%      { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+}
+
+.card.drift {
+    animation: drift var(--dur) ease-in-out infinite;
+}
+
 /* Ящики */
 #boxes {
     display: flex;
