@@ -3,7 +3,7 @@
 let box_cnt = 3; 
 let draggedCard = null;
 let currentCard = null;
-
+let currentLevel = null;
 const currentUser = localStorage.getItem('currentUser');
 if (!currentUser) {
     window.location.href = 'auth.html';
@@ -216,17 +216,19 @@ function playLevel3(selected, field, subNum) {
 
 
 function checkAnswers() {
-    const field = document.getElementById('field');
-    const result = document.getElementById('result');
-
+    const boxList = document.querySelectorAll('#boxes .box');
+    const boxColors = [...boxList].map(b => b.dataset.color); // какие ящики вообще есть
+    
+    const fieldCards = field.querySelectorAll('.card');
+    
     let right = 0;
     let wrong = 0;
-
+    let unplaced = 0;  // соответствует правилам, но лежит на поле
+    let unsolved = 0;
     for (const c of document.querySelectorAll('.card')) {
         c.classList.remove('card_right', 'card_wrong');
     }
 
-    const boxList = document.querySelectorAll('#boxes .box');
 
     for (const box of boxList) {
         const cardsInBox = box.querySelectorAll('.card');
@@ -242,15 +244,21 @@ function checkAnswers() {
         }
     }
 
-    const left = field.querySelectorAll('.card').length;
+    for (const card of fieldCards) {
+        const canPlace = boxColors.includes(card.dataset.answer);
+        if (canPlace) {
+            unplaced++;     
+        }
 
-    result.innerHTML =
+        result.innerHTML =
         '<p class="result_text">' +
         '<span class="res_ok">Верно: ' + right + '</span> | ' +
         '<span class="res_err">Ошибок: ' + wrong + '</span> | ' +
-        '<span class="res_left">Не разложено: ' + left + '</span>' +
+        '<span class="res_left">Не разложено: ' + unplaced + '</span>' +
         '</p>';
+    }
 }
+
 
 
 function startGame() {
@@ -383,9 +391,18 @@ function startLevel(levelNum, subNum) {
     
 
     renderBoxes();
-    if (levelNum==='1') {playLevel1(selected, field, subNum);}
-    else if (levelNum==='2') {playLevel2(selected, field, subNum);}
-    else if (levelNum==='3') {playLevel3(selected, field, subNum);}
+    if (levelNum==='1') {
+        playLevel1(selected, field, subNum);
+        currentLevel = 1;
+    }
+    else if (levelNum==='2') {
+        playLevel2(selected, field, subNum);
+        currentLevel = 2;
+    }
+    else if (levelNum==='3') {
+        playLevel3(selected, field, subNum);
+        currentLevel = 3;
+    }
 
 
     const controls = document.createElement('div');
