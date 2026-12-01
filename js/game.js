@@ -2,6 +2,7 @@
 
 let box_cnt = 3; 
 let draggedCard = null;
+let currentCard = null;
 
 const currentUser = localStorage.getItem('currentUser');
 if (!currentUser) {
@@ -76,6 +77,23 @@ function attachDrag(card, field) {
     });
 }
 
+
+function shuffleLetters(word) {
+    if (word.length < 2) return word; // одну букву перемешивать нечего
+
+    let result = word;
+    while (result === word) {
+        const letters = [...word];
+        for (let i = letters.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [letters[i], letters[j]] = [letters[j], letters[i]];
+        }
+        result = letters.join('');
+    }
+    return result;
+}
+
+
 function createCard(item, levelNum, subNum) {
     const card = document.createElement('div');
     card.className = 'card';
@@ -131,16 +149,71 @@ function playLevel2(selected, field, subNum) {
     }
 }
 
-// Уровень 3: анаграммы (пока та же механика, расшифровка — этап 4)
-function playLevel3(selected, field, subNum) {
-    for (const item of selected) {
-        const card = createCard(item, '3', subNum);
-        attachDrag(card, field);
-        field.appendChild(card);
+function unpickCurrent() {
+    if (currentCard) {
+        currentCard.classList.remove('card_pick');
+        currentCard = null;
     }
 }
 
-// ===== Проверка =====
+function playLevel3(selected, field, subNum) {
+    for (const item of selected) {
+        const card = createCard(item, '3', subNum);
+
+        card.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (card.parentElement !== field) {
+                field.appendChild(card);
+                card.classList.remove('card_ready', 'card_pick');
+                return;
+            }
+
+            if (card.dataset.solved) {
+                if (currentCard === card) return; 
+                unpickCurrent();                  
+                currentCard = card;
+                card.classList.add('card_pick');  
+                return;
+            }
+
+            if (currentCard) {
+                currentCard.classList.remove('card_pick');
+                currentCard = null;
+            }
+
+            const input = prompt('Расшифруй анаграмму: ' + card.textContent);
+            if (input === null) return; 
+
+            if (input.trim().toUpperCase() === item.word.toUpperCase()) {
+                card.dataset.solved = 'yes';
+                card.textContent = item.word;    
+                card.classList.remove('card_wrong');
+                card.classList.add('card_pick');  
+                currentCard = card;
+            } else {
+                card.classList.add('card_wrong');
+                setTimeout(() => card.classList.remove('card_wrong'), 600);
+            }
+        });
+
+        field.appendChild(card);
+    }
+
+    field.addEventListener('click', function () {
+        unpickCurrent();
+    });
+
+    document.querySelectorAll('#boxes .box').forEach(function (box) {
+        box.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (!currentCard) return;
+            currentCard.classList.remove('card_ready', 'card_pick');
+            box.appendChild(currentCard);
+            currentCard = null;
+        });
+    });
+}
+
 
 function checkAnswers() {
     const field = document.getElementById('field');
@@ -249,7 +322,6 @@ function startGame() {
 function startLevel(levelNum, subNum) {
     const game_block = document.getElementById('game_block');
 
-    // статус-бар: название и правило текущего подуровня
     const status_bar = document.getElementById('status_bar');
     status_bar.innerHTML = '';
 
@@ -300,7 +372,6 @@ function startLevel(levelNum, subNum) {
     game_block.appendChild(field);
     game_block.appendChild(boxes);
 
-    // выбираем набор карточек
     let shuffled;
     if (levelNum === '1') {
         shuffled = [...CARDS].sort(() => Math.random() - 0.5);
@@ -309,16 +380,13 @@ function startLevel(levelNum, subNum) {
     }
 
     const selected = shuffled.slice(0, 12);
-
-    // диспетчер: каждой цифре уровня — своя механика
-    const mechanics = {
-        '1': playLevel1,
-        '2': playLevel2,
-        '3': playLevel3
-    };
-    mechanics[levelNum](selected, field, subNum);
+    
 
     renderBoxes();
+    if (levelNum==='1') {playLevel1(selected, field, subNum);}
+    else if (levelNum==='2') {playLevel2(selected, field, subNum);}
+    else if (levelNum==='3') {playLevel3(selected, field, subNum);}
+
 
     const controls = document.createElement('div');
     controls.id = 'controls';
