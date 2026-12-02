@@ -260,12 +260,59 @@ function checkAnswers() {
 }
 
 
+function CreateSublevels(game_block, level) {
+    const sublevels = document.createElement('div');
+    sublevels.id = 'sublevels';
+
+    const levelRules = RULES[level.dataset.level].sublevels;
+    for (const [subNum, sub] of Object.entries(levelRules)) {
+        const sublevel_item = document.createElement('div');
+        sublevel_item.className = 'sublevel_item';
+        sublevel_item.dataset.sub = subNum;
+        sublevel_item.dataset.level = level.dataset.level;
+
+        const sublevel_name = document.createElement('p');
+        sublevel_name.textContent = sub.sub_l_name;
+
+        const sublevel_rule = document.createElement('p');
+        sublevel_rule.textContent = sub.rule;
+
+        // const best = getBestTime(level.dataset.level, subNum);
+        // const sublevel_static = document.createElement('p');
+        // sublevel_static.textContent = best !== null
+        //     ? 'Лучшее время: ' + best + ' с'
+        //     : 'Ещё не пройден';
+
+        sublevel_item.appendChild(sublevel_name);
+        sublevel_item.appendChild(sublevel_rule);
+        //sublevel_item.appendChild(sublevel_static);
+
+        sublevel_item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setTimeout(() => startLevel(level.dataset.level, subNum));
+        });
+
+        sublevels.appendChild(sublevel_item);
+    }
+    game_block.appendChild(sublevels);
+}
+
+
+let openLevelEl = null;
+
 
 function startGame() {
     const levels = document.getElementsByClassName('level');
     for (const level of levels) {
         level.addEventListener('click', () => {
-            for (const level_v of levels) { level_v.innerHTML = ''; }
+
+            if (level.querySelector('#game_block')) return;
+
+            if (currentLevel !== null) return;
+
+
+            document.querySelectorAll('#game_block').forEach(b => b.remove());
+            openLevelEl = level;
 
             const game_block = document.createElement('div');
             game_block.id = 'game_block';
@@ -288,44 +335,39 @@ function startGame() {
             status_bar.appendChild(status_item);
             status_bar.appendChild(status_item_rule);
 
-            const sublevels = document.createElement('div');
-            sublevels.id = 'sublevels';
-
-            const levelRules = RULES[level.dataset.level].sublevels;
-            for (const [subNum, sub] of Object.entries(levelRules)) {
-                const sublevel_item = document.createElement('div');
-                sublevel_item.className = 'sublevel_item';
-
-                sublevel_item.dataset.sub = subNum;
-                sublevel_item.dataset.level = level.dataset.level;
-
-                const sublevel_name = document.createElement('p');
-                sublevel_name.textContent = sub.sub_l_name;
-
-                const sublevel_rule = document.createElement('p');
-                sublevel_rule.textContent = sub.rule;
-
-                const sublevel_static = document.createElement('p');
-                sublevel_static.textContent = 'Потом добавится статистика';
-
-                sublevel_item.appendChild(sublevel_name);
-                sublevel_item.appendChild(sublevel_rule);
-                sublevel_item.appendChild(sublevel_static);
-
-                sublevels.appendChild(sublevel_item);
-
-                sublevel_item.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    setTimeout(() => startLevel(level.dataset.level, subNum));
-                });
-            }
-
             game_block.appendChild(status_bar);
-            game_block.appendChild(sublevels);
+            CreateSublevels(game_block, level);
             level.append(game_block);
         });
     }
 }
+
+function Return() {
+    currentLevel = null;
+    currentSub = null;
+    roundStart = null;
+
+    const game_block = document.getElementById('game_block');
+    game_block.innerHTML = '';
+
+    const status_bar = document.createElement('div');
+    status_bar.id = 'status_bar';
+
+    const status_item = document.createElement('div');
+    status_item.className = 'status_item';
+    status_item.textContent = RULES[openLevelEl.dataset.level].name;
+
+    const status_item_rule = document.createElement('div');
+    status_item_rule.className = 'status_item';
+    status_item_rule.textContent = RULES[openLevelEl.dataset.level].text;
+
+    status_bar.appendChild(status_item);
+    status_bar.appendChild(status_item_rule);
+
+    game_block.appendChild(status_bar);
+    CreateSublevels(game_block, openLevelEl);
+};
+    
 
 function startLevel(levelNum, subNum) {
     const game_block = document.getElementById('game_block');
@@ -343,9 +385,22 @@ function startLevel(levelNum, subNum) {
     rule_item.className = 'status_item';
     rule_item.textContent = sub.rule;
 
+    const timer_item = document.createElement('div');
+    timer_item.className = 'status_item';
+    timer_item.innerHTML = 'Время: <span class="timer_value">0</span> с';
+
     status_bar.appendChild(name_item);
     status_bar.appendChild(rule_item);
-    
+    status_bar.appendChild(timer_item);
+
+    const timer_value = timer_item.querySelector('.timer_value');
+    const start = Date.now();
+    timerInterval = setInterval(() => {
+        timer_value.textContent = Math.round((Date.now() - start) / 1000);
+        timer_value.classList.remove('tick');
+        void timer_value.offsetWidth; 
+        timer_value.classList.add('tick');
+    }, 1000);
 
     const sublevels = document.getElementById('sublevels');
     sublevels.classList.add('fading');
@@ -417,6 +472,14 @@ function startLevel(levelNum, subNum) {
     check_btn.textContent = 'Проверить';
     check_btn.addEventListener('click', checkAnswers);
     controls.appendChild(check_btn);
+
+    const return_btn = document.createElement('button');
+    return_btn.id = 'return_btn';
+    return_btn.className = 'button';
+    return_btn.textContent = 'Назад';
+    return_btn.addEventListener('click', Return);
+    controls.appendChild(return_btn);
+
 
     const result = document.createElement('div');
     result.id = 'result';
