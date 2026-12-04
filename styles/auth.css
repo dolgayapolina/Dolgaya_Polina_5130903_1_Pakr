@@ -10,7 +10,7 @@
 
 .auth-card {
     width: 100%;
-    max-width: 25em; /* как pricing-card — в одинаковой пропорции */
+    max-width: 25em;
     padding: 2.5em;
     background: var(--blue);
     color: var(--cream);
@@ -30,33 +30,6 @@
     margin: 0 0 1.875em;
     font-size: 0.875em;
     opacity: 0.9;
-}
-
-.auth-tabs {
-    display: flex;
-    gap: 0.625em;
-    margin-bottom: 1.875em;
-    background: var(--cream);
-    border-radius: 1.25em;
-    padding: 0.3125em;
-}
-
-.tab {
-    flex: 1;
-    padding: 0.625em;
-    border: none;
-    border-radius: 1em;
-    background: transparent;
-    color: var(--blue);
-    font-family: Comfortaa, sans-serif;
-    font-size: 1em;
-    cursor: pointer;
-    transition: background 0.25s ease, color 0.25s ease;
-}
-
-.tab.active {
-    background: var(--pink);
-    color: var(--cream);
 }
 
 .auth-form {
@@ -90,6 +63,7 @@
     color: var(--cream);
     font-family: Comfortaa, sans-serif;
     font-size: 1em;
+    font-weight: bold;
     cursor: pointer;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -105,7 +79,6 @@
     border-radius: 0.875em;
     font-size: 0.875em;
     margin: 0.375em 0 0;
-    min-height: 1.25em;
     padding: 0.25em 0.75em;
 }
 
@@ -128,6 +101,57 @@
     color: var(--pink);
 }
 
-.hidden {
-    display: none;
+/* ===== Адаптивность ===== */
+
+@media (max-width: 480px) {
+    .auth-wrapper {
+        padding: 1em;
+    }
+
+    .auth-card {
+        padding: 1.75em 1.25em;
+        border-radius: 1.5em;
+    }
+
+    .auth-title {
+        font-size: 1.4em;
+    }
+
+    .auth-subtitle {
+        margin-bottom: 1.5em;
+    }
+
+    .auth-form input,
+    .auth-btn {
+        font-size: 0.95em;
+        padding: 0.9em 0.9em;
+    }
+
+    .auth-back {
+        font-size: 0.8em;
+    }
+}
+
+/* очень низкие экраны (телефон в горизонтальной ориентации) */
+@media (max-height: 480px) {
+    .auth-card {
+        padding: 1.25em;
+    }
+
+    .auth-title {
+        margin-bottom: 0.4em;
+    }
+
+    .auth-subtitle {
+        margin-bottom: 1em;
+    }
+
+    .auth-form {
+        gap: 0.6em;
+    }
+
+    .auth-form input,
+    .auth-btn {
+        padding: 0.6em 0.9em;
+    }
 }

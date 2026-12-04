@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Облако Счастья — Вход</title>
     <link rel="stylesheet" href="../styles/style.css">
     <link rel="stylesheet" href="../styles/auth.css">
@@ -12,12 +13,12 @@
             <h1 class="auth-title">Облако Счастья</h1>
             <p class="auth-subtitle">Войдите, чтобы вернуться в детство</p>
 
-            <div id="auth_box">
+            <div id="auth_box" class="auth-form">
                 <input id="name_input" placeholder="Имя пользователя">
                 <input id="pass_input" type="password" placeholder="Пароль">
-                <button id="enter_btn" class="button">Войти</button>
-                <p id="auth_msg"></p>
-            </div>            
+                <button id="enter_btn" class="auth-btn">Войти</button>
+                <p id="auth_msg" class="auth-error"></p>
+            </div>
 
             <a href="../index.html" class="auth-back">← Вернуться в парк</a>
         </div>

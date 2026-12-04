@@ -143,9 +143,76 @@ function createCard(item, levelNum, subNum) {
     return card;
 }
 
+// ======== Тач-перетаскивание (мобильные устройства) ========
+let touchDrag = null;
+
+function enableTouchDrag(card) {
+    let startX = 0;
+    let startY = 0;
+
+    card.addEventListener('touchstart', function (e) {
+        if (touchDrag) return; // уже что-то тащим
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        touchDrag = { card: card, moved: false };
+    }, { passive: true });
+
+    card.addEventListener('touchmove', function (e) {
+        if (!touchDrag || touchDrag.card !== card) return;
+        const t = e.touches[0];
+
+        if (!touchDrag.moved) {
+            // сдвиг меньше 10px — считаем тапом, не мешаем
+            if (Math.abs(t.clientX - startX) < 10 && Math.abs(t.clientY - startY) < 10) return;
+            touchDrag.moved = true;
+            card.classList.remove('drift', 'card_right', 'card_wrong');
+            card.classList.add('dragging');
+            card.style.position = 'fixed';
+            card.style.pointerEvents = 'none'; // чтобы палец «видел» то, что под карточкой
+        }
+
+        e.preventDefault(); // страница не скроллится, пока тянем карточку
+        card.style.left = (t.clientX - card.offsetWidth / 2) + 'px';
+        card.style.top = (t.clientY - card.offsetHeight / 2) + 'px';
+    }, { passive: false });
+
+    card.addEventListener('touchend', function (e) {
+        if (!touchDrag || touchDrag.card !== card) return;
+
+        if (touchDrag.moved) {
+            const last = e.changedTouches[0];
+            const target = document.elementFromPoint(last.clientX, last.clientY);
+            const box = target ? target.closest('.box') : null;
+
+            // снимаем полётные стили
+            card.style.position = '';
+            card.style.left = '';
+            card.style.top = '';
+            card.style.pointerEvents = '';
+            card.classList.remove('dragging');
+
+            if (box) {
+                box.appendChild(card);
+            } else {
+                // отпустила не над ящиком — карточка возвращается на поле
+                const f = document.getElementById('field');
+                f.appendChild(card);
+                if (card.dataset.drift) setDrift(card);
+            }
+        } else {
+            card.classList.remove('dragging');
+        }
+
+        touchDrag = null;
+    });
+}
+
+
 function attachDrag(card, field) {
     card.draggable = true;
 
+    enableTouchDrag(card);
+    
     card.addEventListener('dragstart', function () {
         draggedCard = card;
         card.classList.remove('card_right', 'card_wrong', 'drift');
@@ -280,7 +347,7 @@ function checkAnswers() {
         '<span class="res_err">Ошибок: ' + wrong + '</span> | ' +
         '<span class="res_left">Не разложено: ' + unplaced + '</span>' +
         '</p>';
-        
+
     // идеальный раунд: нет ошибок и не осталось карточек, которые нужно разложить
     if (unplaced === 0 && wrong === 0 && roundStart !== null) {
         stopTimer();

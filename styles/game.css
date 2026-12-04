@@ -80,6 +80,7 @@
     background-color: var(--cream);
     border-radius: 1em;
     padding: 1em;
+    align-content: start;
 }
 
 .card {
