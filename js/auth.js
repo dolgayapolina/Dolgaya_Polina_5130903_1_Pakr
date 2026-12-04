@@ -1,63 +1,43 @@
-// каждый вход на страницу курсовой — новая сессия
-localStorage.removeItem('currentUser');
-
-// --- переключение табов ---
-const tabLogin = document.getElementById('tab_login');
-const tabRegister = document.getElementById('tab_register');
-
-tabLogin.addEventListener('click', () => switchTab('login'));
-tabRegister.addEventListener('click', () => switchTab('register'));
-
-function switchTab(name) {
-    document.getElementById('login_form').classList.toggle('hidden', name !== 'login');
-    document.getElementById('register_form').classList.toggle('hidden', name !== 'register');
-    tabLogin.classList.toggle('active', name === 'login');
-    tabRegister.classList.toggle('active', name === 'register');
+// все пользователи: { имя: пароль }
+function loadUsers() {
+    const raw = localStorage.getItem('users');
+    return raw ? JSON.parse(raw) : {};
 }
 
-// --- регистрация ---
-document.getElementById('register_form').addEventListener('submit', function (e) {
-    e.preventDefault();
+function authMessage(text) {
+    document.getElementById('auth_msg').textContent = text;
+}
 
-    const login = document.getElementById('reg_name').value.trim();
-    const pass = document.getElementById('reg_pass').value;
-    const pass2 = document.getElementById('reg_pass2').value;
-    const errorEl = document.getElementById('register_error');
-    errorEl.textContent = '';
+function tryEnter() {
+    const name = document.getElementById('name_input').value.trim();
+    const pass = document.getElementById('pass_input').value;
 
-    if (login.length < 2) { errorEl.textContent = 'Логин слишком короткий'; return; }
-    if (pass.length < 4) { errorEl.textContent = 'Пароль слишком короткий (минимум 4 символа)'; return; }
-    if (pass !== pass2) { errorEl.textContent = 'Пароли не совпадают'; return; }
-
-    const users = JSON.parse(localStorage.getItem('users') || '[]');
-    if (users.some(u => u.login === login)) {
-        errorEl.textContent = 'Такой логин уже занят';
+    if (!name || !pass) {
+        authMessage('Заполни оба поля');
         return;
     }
 
-    users.push({ login: login, password: pass, stats: [] });
-    localStorage.setItem('users', JSON.stringify(users));
-    localStorage.setItem('currentUser', login);
-    window.location.href = 'game.html';
-});
+    const users = loadUsers();
 
-// --- вход ---
-document.getElementById('login_form').addEventListener('submit', function (e) {
-    e.preventDefault();
-
-    const login = document.getElementById('login_name').value.trim();
-    const pass = document.getElementById('login_pass').value;
-    const errorEl = document.getElementById('login_error');
-    errorEl.textContent = '';
-
-    const users = JSON.parse(localStorage.getItem('users') || '[]');
-    const user = users.find(u => u.login === login);
-
-    if (!user || user.password !== pass) {
-        errorEl.textContent = 'Неверный логин или пароль';
-        return;
+    if (users[name] !== undefined) {
+        // пользователь есть: пароль должен совпасть
+        if (users[name] !== pass) {
+            authMessage('Такое имя уже есть, но пароль не совпадает');
+            return;
+        }
+    } else {
+        // пользователя нет: регистрируем его молча
+        users[name] = pass;
+        localStorage.setItem('users', JSON.stringify(users));
     }
 
-    localStorage.setItem('currentUser', login);
-    window.location.href = 'game.html';
+    localStorage.setItem('currentUser', name);
+    location.href ='../html/game.html';
+}
+
+document.getElementById('enter_btn').addEventListener('click', tryEnter);
+
+// вход по Enter из любого поля — мелочь, а приятно
+document.getElementById('pass_input').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') tryEnter();
 });
