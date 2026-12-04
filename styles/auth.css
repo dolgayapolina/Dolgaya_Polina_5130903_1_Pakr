@@ -16,7 +16,6 @@
     color: var(--cream);
     border-radius: 1.875em;
     text-align: center;
-    box-shadow: 0 0 1.25em 0.625em rgba(251, 178, 179, 0.6);
 }
 
 .auth-title {
@@ -43,16 +42,10 @@
     border: 0.125em solid var(--pink);
     border-radius: 0.875em;
     background: var(--cream);
-    font-family: Comfortaa, sans-serif;
     font-size: 1em;
     color: var(--blue);
-    outline: none;
-    transition: box-shadow 0.2s ease;
 }
 
-.auth-form input:focus {
-    box-shadow: 0 0 0.625em 0.3125em rgba(251, 178, 179, 0.6);
-}
 
 .auth-btn {
     margin-top: 0.375em;
@@ -61,16 +54,11 @@
     border-radius: 0.875em;
     background: var(--pink);
     color: var(--cream);
-    font-family: Comfortaa, sans-serif;
     font-size: 1em;
-    font-weight: bold;
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .auth-btn:hover {
     transform: scale(1.02);
-    box-shadow: 0 0 0.625em 0.3125em rgba(163, 191, 215, 0.6);
 }
 
 .auth-error {
@@ -82,7 +70,6 @@
     padding: 0.25em 0.75em;
 }
 
-/* пустое поле ошибки не занимает место */
 .auth-error:empty {
     background: transparent;
     padding: 0;
@@ -101,7 +88,6 @@
     color: var(--pink);
 }
 
-/* ===== Адаптивность ===== */
 
 @media (max-width: 480px) {
     .auth-wrapper {
@@ -132,7 +118,7 @@
     }
 }
 
-/* очень низкие экраны (телефон в горизонтальной ориентации) */
+
 @media (max-height: 480px) {
     .auth-card {
         padding: 1.25em;

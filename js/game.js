@@ -9,27 +9,22 @@ let roundStart = null;
 let winTimeout = null;
 let openLevelEl = null;
 
-// ======== Вход в игру ========
-const currentUser = localStorage.getItem('currentUser');
-if (!currentUser) {
-    window.location.href = 'auth.html';
-} else {
-    document.getElementById('hello').textContent = 'Привет, ' + currentUser;
+
+
+function loadUsers() {
+    const data = JSON.parse(localStorage.getItem('users') || '[]');
+    return Array.isArray(data) ? data : [];
 }
 
-// ======== Статистика ========
-function formatTime(sec) {
-    const m = String(Math.floor(sec / 60)).padStart(2, '0');
-    const s = String(sec % 60).padStart(2, '0');
-    return m + ':' + s;
+function saveUsers(list) {
+    localStorage.setItem('users', JSON.stringify(list));
 }
 
 function getBestTime(level, sub) {
-    const raw = localStorage.getItem('stats_' + currentUser);
-    if (!raw) return null;
-    const stats = JSON.parse(raw);
+    const u = loadUsers().find(x => x.login === currentUser);
+    if (!u) return null;
     let best = null;
-    for (const r of stats) {
+    for (const r of u.stats) {
         if (String(r.level) === String(level) && String(r.sub) === String(sub)) {
             if (best === null || r.time < best) best = r.time;
         }
@@ -38,10 +33,27 @@ function getBestTime(level, sub) {
 }
 
 function saveResult(level, sub, time) {
-    const key = 'stats_' + currentUser;
-    const stats = JSON.parse(localStorage.getItem(key) || '[]');
-    stats.push({ level: level, sub: sub, time: time });
-    localStorage.setItem(key, JSON.stringify(stats));
+    const users = loadUsers();
+    const u = users.find(x => x.login === currentUser);
+    if (!u) return;
+    u.stats.push({ level: level, sub: sub, time: time });
+    saveUsers(users);
+}
+
+
+// ======== Вход в игру ========
+const currentUser = localStorage.getItem('currentUser');
+if (!currentUser) {
+    window.location.href = 'auth.html';
+} 
+
+document.getElementById('hello').textContent = 'Привет, ' + currentUser;
+
+// ======== Статистика ========
+function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return m + ':' + s;
 }
 
 // ======== Помощники раунда ========
@@ -166,7 +178,6 @@ function enableTouchDrag(card) {
             if (Math.abs(t.clientX - startX) < 10 && Math.abs(t.clientY - startY) < 10) return;
             touchDrag.moved = true;
             card.classList.remove('drift', 'card_right', 'card_wrong');
-            card.classList.add('dragging');
             card.style.position = 'fixed';
             card.style.pointerEvents = 'none'; // чтобы палец «видел» то, что под карточкой
         }
@@ -212,7 +223,7 @@ function attachDrag(card, field) {
     card.draggable = true;
 
     enableTouchDrag(card);
-    
+
     card.addEventListener('dragstart', function () {
         draggedCard = card;
         card.classList.remove('card_right', 'card_wrong', 'drift');
@@ -309,7 +320,45 @@ function playLevel3(selected, field, subNum) {
     });
 }
 
-// ======== Раунд ========
+function topTable(level, subLevel) {
+    const results = [];
+    for (const u of loadUsers()) {
+        let best = null;
+        for (const r of u.stats) {
+            if (String(r.level) === String(level) && String(r.sub) === String(subLevel)) {
+                if (best === null || r.time < best) best = r.time;
+            }
+        }
+        if (best !== null) results.push({ user: u.login, time: best });
+    }
+    results.sort(function (a, b) { return a.time - b.time; });
+
+    const table = document.createElement('table');
+    table.className = 'result_top';
+
+    const head = document.createElement('tr');
+    head.innerHTML = '<th>Пользователь</th><th>Время</th>';
+    table.appendChild(head);
+
+    const top = results.slice(0, 5);
+    for (const r of top) {
+        const tr = document.createElement('tr');
+        if (r.user === currentUser) tr.classList.add('top_me');
+
+        const tdU = document.createElement('td');
+        tdU.textContent = r.user;
+        const tdT = document.createElement('td');
+        tdT.textContent = formatTime(r.time);
+
+        tr.appendChild(tdU);
+        tr.appendChild(tdT);
+        table.appendChild(tr);
+    }
+    return table;
+}
+
+
+
 function checkAnswers() {
     const fieldCards = document.querySelectorAll('#field .card');
     const boxList = document.querySelectorAll('#boxes .box');
@@ -317,7 +366,7 @@ function checkAnswers() {
 
     let right = 0;
     let wrong = 0;
-    let unplaced = 0; // только те, которые ДОЛЖНЫ быть разложены
+    let unplaced = 0; 
 
     for (const c of document.querySelectorAll('.card')) {
         c.classList.remove('card_right', 'card_wrong');
@@ -335,7 +384,6 @@ function checkAnswers() {
         }
     }
 
-    // не разложено = карточка на поле, но её ответ есть среди ящиков
     for (const card of fieldCards) {
         if (boxColors.includes(card.dataset.answer)) unplaced++;
     }
@@ -348,7 +396,6 @@ function checkAnswers() {
         '<span class="res_left">Не разложено: ' + unplaced + '</span>' +
         '</p>';
 
-    // идеальный раунд: нет ошибок и не осталось карточек, которые нужно разложить
     if (unplaced === 0 && wrong === 0 && roundStart !== null) {
         stopTimer();
 
@@ -364,8 +411,10 @@ function checkAnswers() {
             '<p class="win_title">Все карточки на месте!</p>' +
             '<p>Ваше время: ' + formatTime(elapsed) + '</p>' +
             '<p>Ваше лучшее время: ' + formatTime(best) + '</p>';
-        game_block.appendChild(popup);
+        popup.appendChild(topTable(currentLevel, currentSub));
 
+        game_block.appendChild(popup);
+        
         winTimeout = setTimeout(() => {
             popup.remove();
             Return();
@@ -445,7 +494,6 @@ function startLevel(levelNum, subNum) {
 
     const controls = document.createElement('div');
     controls.id = 'controls';
-    controls.addEventListener('click', e => e.stopPropagation());
 
     const check_btn = document.createElement('button');
     check_btn.id = 'check_btn';
@@ -549,6 +597,7 @@ function startGame() {
             level.append(game_block);
 
             showLevelMenu(level);
+            game_block.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
     }
 }

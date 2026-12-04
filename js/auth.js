@@ -1,7 +1,13 @@
-// все пользователи: { имя: пароль }
+// ======== Авторизация ========
+// все пользователи: [{ login, password, stats: [] }]
+
 function loadUsers() {
-    const raw = localStorage.getItem('users');
-    return raw ? JSON.parse(raw) : {};
+    const data = JSON.parse(localStorage.getItem('users') || '[]');
+    return Array.isArray(data) ? data : [];
+}
+
+function saveUsers(list) {
+    localStorage.setItem('users', JSON.stringify(list));
 }
 
 function authMessage(text) {
@@ -18,21 +24,22 @@ function tryEnter() {
     }
 
     const users = loadUsers();
+    const u = users.find(x => x.login === name);
 
-    if (users[name] !== undefined) {
+    if (u !== undefined) {
         // пользователь есть: пароль должен совпасть
-        if (users[name] !== pass) {
+        if (u.password !== pass) {
             authMessage('Такое имя уже есть, но пароль не совпадает');
             return;
         }
     } else {
         // пользователя нет: регистрируем его молча
-        users[name] = pass;
-        localStorage.setItem('users', JSON.stringify(users));
+        users.push({ login: name, password: pass, stats: [] });
+        saveUsers(users);
     }
 
     localStorage.setItem('currentUser', name);
-    location.href ='../html/game.html';
+    location.href = '../html/game.html';
 }
 
 document.getElementById('enter_btn').addEventListener('click', tryEnter);

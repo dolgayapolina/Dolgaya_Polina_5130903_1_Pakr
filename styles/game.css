@@ -2,22 +2,21 @@
     box-sizing: border-box;
 }
 
-#task {
-    margin-top: 10%;
-}
 
 #game {
     display: flex;
     flex-direction: column;
-    margin: 10%;
     width: 80%;
     gap: 2em;
     color: var(--blue);
+    margin: 10%;
+
 }
 
 #game h1 {
     color: var(--pink);
 }
+
 
 .level {
     width: 80%;
@@ -93,13 +92,6 @@
     border-radius: 1.875em;
     touch-action: none;
 }
-
-.card.dragging {
-    z-index: 100;
-    box-shadow: 0 0 0.75em 0.375em rgba(163, 191, 215, 0.8);
-    cursor: grabbing;
-}
-
 .card_right { box-shadow: 0 0 8px 3px var(--green); }
 .card_wrong { box-shadow: 0 0 8px 2px var(--red); }
 
@@ -163,7 +155,16 @@
     font-weight: bold;
     cursor: pointer;
     border: none;
+    width: 20%;
+    font-size: clamp(14px, 1.2vw, 18px);
+
+    white-space: nowrap;   /* текст не переносится и не обрезается */
+    overflow: visible;     /* ничего не режется */
+    height: auto;          /* убрать фиксированную высоту, если была */
+    min-width: max-content; /* кнопка растягивается под текст */
+    padding: 0.5em 1em;
 }
+
 
 #result {
     margin-top: 1.5em;
