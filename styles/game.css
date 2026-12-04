@@ -91,6 +91,13 @@
     font-size: clamp(11px, 1.4vw, 16px);
     padding: 0.6em 0.4em;
     border-radius: 1.875em;
+    touch-action: none;
+}
+
+.card.dragging {
+    z-index: 100;
+    box-shadow: 0 0 0.75em 0.375em rgba(163, 191, 215, 0.8);
+    cursor: grabbing;
 }
 
 .card_right { box-shadow: 0 0 8px 3px var(--green); }
