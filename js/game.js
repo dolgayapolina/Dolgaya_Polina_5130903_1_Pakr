@@ -134,7 +134,7 @@ function createCard(item, levelNum, subNum) {
         card.textContent = shuffleLetters(item.word);
     }
     else {
-        item.word;
+        card.textContent =  item.word;
     }
     card.style.color = 'var(--' + item.font + ')';
     card.style.backgroundColor = 'var(--' + item.bg + ')';
