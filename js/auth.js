@@ -1,6 +1,3 @@
-// ======== Авторизация ========
-// все пользователи: [{ login, password, stats: [] }]
-
 function loadUsers() {
     const data = JSON.parse(localStorage.getItem('users') || '[]');
     return Array.isArray(data) ? data : [];
@@ -27,13 +24,11 @@ function tryEnter() {
     const u = users.find(x => x.login === name);
 
     if (u !== undefined) {
-        // пользователь есть: пароль должен совпасть
         if (u.password !== pass) {
             authMessage('Такое имя уже есть, но пароль не совпадает');
             return;
         }
     } else {
-        // пользователя нет: регистрируем его молча
         users.push({ login: name, password: pass, stats: [] });
         saveUsers(users);
     }
@@ -44,7 +39,6 @@ function tryEnter() {
 
 document.getElementById('enter_btn').addEventListener('click', tryEnter);
 
-// вход по Enter из любого поля — мелочь, а приятно
 document.getElementById('pass_input').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') tryEnter();
 });

@@ -157,11 +157,10 @@
     border: none;
     width: 20%;
     font-size: clamp(14px, 1.2vw, 18px);
-
-    white-space: nowrap;   /* текст не переносится и не обрезается */
-    overflow: visible;     /* ничего не режется */
-    height: auto;          /* убрать фиксированную высоту, если была */
-    min-width: max-content; /* кнопка растягивается под текст */
+    white-space: nowrap;   
+    overflow: visible;     
+    height: auto;         
+    min-width: max-content; 
     padding: 0.5em 1em;
 }
 

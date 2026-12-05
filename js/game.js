@@ -1,4 +1,3 @@
-// ======== Состояние игры ========
 let box_cnt = 3;
 let draggedCard = null;
 let currentCard = null;
@@ -8,8 +7,15 @@ let timerInterval = null;
 let roundStart = null;
 let winTimeout = null;
 let openLevelEl = null;
+let touchDrag = null;
 
 
+const currentUser = localStorage.getItem('currentUser');
+if (!currentUser) {
+    window.location.href = 'auth.html';
+} 
+
+document.getElementById('hello').textContent = 'Привет, ' + currentUser;
 
 function loadUsers() {
     const data = JSON.parse(localStorage.getItem('users') || '[]');
@@ -41,22 +47,13 @@ function saveResult(level, sub, time) {
 }
 
 
-// ======== Вход в игру ========
-const currentUser = localStorage.getItem('currentUser');
-if (!currentUser) {
-    window.location.href = 'auth.html';
-} 
 
-document.getElementById('hello').textContent = 'Привет, ' + currentUser;
-
-// ======== Статистика ========
 function formatTime(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
     const s = String(sec % 60).padStart(2, '0');
     return m + ':' + s;
 }
 
-// ======== Помощники раунда ========
 function stopTimer() {
     if (timerInterval) {
         clearInterval(timerInterval);
@@ -67,24 +64,9 @@ function stopTimer() {
 function clearRound() {
     stopTimer();
     if (winTimeout) {
-        clearTimeout(winTimeout); // окошко победы не «догонит» новый раунд
+        clearTimeout(winTimeout); 
         winTimeout = null;
     }
-}
-
-function shuffleLetters(word) {
-    if (word.length < 2) return word;
-
-    let result = word;
-    while (result === word) {
-        const letters = [...word];
-        for (let i = letters.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [letters[i], letters[j]] = [letters[j], letters[i]];
-        }
-        result = letters.join('');
-    }
-    return result;
 }
 
 function setDrift(card) {
@@ -95,14 +77,6 @@ function setDrift(card) {
     card.classList.add('drift');
 }
 
-function unpickCurrent() {
-    if (currentCard) {
-        currentCard.classList.remove('card_pick');
-        currentCard = null;
-    }
-}
-
-// ======== Игровые элементы ========
 function renderBoxes() {
     const boxes = document.getElementById('boxes');
     const shuffled = [...COLORS].sort(() => Math.random() - 0.5);
@@ -136,11 +110,32 @@ function renderBoxes() {
     boxes.addEventListener('click', e => e.stopPropagation());
 }
 
+function shuffleLetters(word) {
+    if (word.length < 2) return word;
+
+    let result = word;
+    while (result === word) {
+        const letters = [...word];
+        for (let i = letters.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [letters[i], letters[j]] = [letters[j], letters[i]];
+        }
+        result = letters.join('');
+    }
+    return result;
+}
+
+
 function createCard(item, levelNum, subNum) {
     const card = document.createElement('div');
     card.className = 'card';
 
-    card.textContent = (levelNum === '3') ? shuffleLetters(item.word) : item.word;
+    if(levelNum === '3') {
+        card.textContent = shuffleLetters(item.word);
+    }
+    else {
+        item.word;
+    }
     card.style.color = 'var(--' + item.font + ')';
     card.style.backgroundColor = 'var(--' + item.bg + ')';
 
@@ -155,15 +150,12 @@ function createCard(item, levelNum, subNum) {
     return card;
 }
 
-// ======== Тач-перетаскивание (мобильные устройства) ========
-let touchDrag = null;
-
 function enableTouchDrag(card) {
     let startX = 0;
     let startY = 0;
 
     card.addEventListener('touchstart', function (e) {
-        if (touchDrag) return; // уже что-то тащим
+        if (touchDrag) return; 
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         touchDrag = { card: card, moved: false };
@@ -174,15 +166,13 @@ function enableTouchDrag(card) {
         const t = e.touches[0];
 
         if (!touchDrag.moved) {
-            // сдвиг меньше 10px — считаем тапом, не мешаем
             if (Math.abs(t.clientX - startX) < 10 && Math.abs(t.clientY - startY) < 10) return;
             touchDrag.moved = true;
             card.classList.remove('drift', 'card_right', 'card_wrong');
             card.style.position = 'fixed';
-            card.style.pointerEvents = 'none'; // чтобы палец «видел» то, что под карточкой
+            card.style.pointerEvents = 'none';
         }
 
-        e.preventDefault(); // страница не скроллится, пока тянем карточку
         card.style.left = (t.clientX - card.offsetWidth / 2) + 'px';
         card.style.top = (t.clientY - card.offsetHeight / 2) + 'px';
     }, { passive: false });
@@ -195,7 +185,6 @@ function enableTouchDrag(card) {
             const target = document.elementFromPoint(last.clientX, last.clientY);
             const box = target ? target.closest('.box') : null;
 
-            // снимаем полётные стили
             card.style.position = '';
             card.style.left = '';
             card.style.top = '';
@@ -205,7 +194,6 @@ function enableTouchDrag(card) {
             if (box) {
                 box.appendChild(card);
             } else {
-                // отпустила не над ящиком — карточка возвращается на поле
                 const f = document.getElementById('field');
                 f.appendChild(card);
                 if (card.dataset.drift) setDrift(card);
@@ -213,7 +201,6 @@ function enableTouchDrag(card) {
         } else {
             card.classList.remove('dragging');
         }
-
         touchDrag = null;
     });
 }
@@ -235,7 +222,6 @@ function attachDrag(card, field) {
         card.classList.remove('dragging');
     });
 
-    // клик возвращает карточку с ящика на поле
     card.addEventListener('click', function (e) {
         e.stopPropagation();
         card.classList.remove('card_right', 'card_wrong');
@@ -264,6 +250,13 @@ function playLevel2(selected, field, subNum) {
     }
 }
 
+function unpickCurrent() {
+    if (currentCard) {
+        currentCard.classList.remove('card_pick');
+        currentCard = null;
+    }
+}
+
 function playLevel3(selected, field, subNum) {
     for (const item of selected) {
         const card = createCard(item, '3', subNum);
@@ -271,14 +264,12 @@ function playLevel3(selected, field, subNum) {
         card.addEventListener('click', function (e) {
             e.stopPropagation();
 
-            // карточка из ящика возвращается на поле
             if (card.parentElement !== field) {
                 field.appendChild(card);
                 card.classList.remove('card_pick');
                 return;
             }
 
-            // уже решена: выбираем для раскладки по ящикам
             if (card.dataset.solved) {
                 if (currentCard === card) return;
                 unpickCurrent();
@@ -418,7 +409,7 @@ function checkAnswers() {
         winTimeout = setTimeout(() => {
             popup.remove();
             Return();
-        }, 5000);
+        }, 8000);
 
         return;
     }
@@ -431,7 +422,7 @@ function startLevel(levelNum, subNum) {
     currentSub = subNum;
 
     const game_block = document.getElementById('game_block');
-    game_block.innerHTML = ''; // одним махом убираем меню, поле, окошко — всё
+    game_block.innerHTML = ''; 
 
     const sub = RULES[levelNum].sublevels[subNum];
 
@@ -524,7 +515,6 @@ function Return() {
     showLevelMenu(openLevelEl);
 }
 
-// ======== Меню уровней ========
 function createSublevels(game_block, level) {
     const sublevels = document.createElement('div');
     sublevels.id = 'sublevels';
@@ -542,10 +532,14 @@ function createSublevels(game_block, level) {
 
         const best = getBestTime(level.dataset.level, subNum);
         const sublevel_static = document.createElement('p');
-        sublevel_static.textContent = (best !== null)
-            ? 'Лучшее время: ' + formatTime(best)
-            : 'Еще не играли';
-
+        if (best !== null)
+        {
+            sublevel_static.textContent = 'Лучшее время: ' + formatTime(best);
+        }
+        else
+        {
+            sublevel_static.textContent = 'Еще не играли';
+        }
         sublevel_item.appendChild(sublevel_name);
         sublevel_item.appendChild(sublevel_rule);
         sublevel_item.appendChild(sublevel_static);
