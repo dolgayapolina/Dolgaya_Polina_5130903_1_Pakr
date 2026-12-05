@@ -95,11 +95,11 @@ for (const wordColor of COLORS) {
             if (wordColor === font && font === bg)  continue;
             if (font === bg) continue;
             CARDS.push({ word: WORDS[wordColor], wordColor: wordColor, font: font, bg: bg });
-            RULES_COMBINATIONS.push({text: 'Написано ' + WORDS[wordColor] + ', цвет шрифта ' + COLOR_NAMES[font] + ' и цвет фона ' + COLOR_NAMES[bg], type: 1, wordColor: wordColor, font: font, bg: bg});
+            RULES_COMBINATIONS.push({text: 'Написано "' + WORDS[wordColor] + '", цвет шрифта "' + COLOR_NAMES[font] + '" и цвет фона "' + COLOR_NAMES[bg] + '"', type: 1, wordColor: wordColor, font: font, bg: bg});
         }
-        RULES_COMBINATIONS.push({text: 'Написано ' + WORDS[wordColor] + ' и цвет шрифта ' + COLOR_NAMES[font], type: 2, wordColor: wordColor, font: font});
+        RULES_COMBINATIONS.push({text: 'Написано "' + WORDS[wordColor] + '" и цвет шрифта "' + COLOR_NAMES[font] + '"', type: 2, wordColor: wordColor, font: font});
     }
-    RULES_COMBINATIONS.push({text: 'Написано ' + WORDS[wordColor], type: 3, wordColor: wordColor});
+    RULES_COMBINATIONS.push({text: 'Написано "' + WORDS[wordColor] + '"', type: 3, wordColor: wordColor});
 }
 
 

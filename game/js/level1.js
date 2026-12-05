@@ -7,12 +7,35 @@ function playLevel1(selected, field, subNum) {
 }
 
 function playSecretLevel1(selected, field, subNum) {
+    const u = loadUsers().find(x => x.login === currentUser);
+    if (!u || !Array.isArray(u.stats)) {
+        return;
+    }
+
+    const passed = new Set();
+    for (const r of u.stats) {
+        if (String(r.level) === '1' && ['1', '2', '3'].includes(String(r.sub))) {
+            passed.add(String(r.sub));
+        }
+    }
+
+    if (passed.size < 3) {
+        const error = document.createElement('p');
+        error.textContent = 'Уровень недоступен. Пройдите предыдущие уровни';
+        error.style.color = 'var(--pink)';
+        error.className = 'error-message';
+        field.appendChild(error);
+        stopTimer();
+        return;
+    }
+
     for (const item of selected) {
         const card = createCard(item, '1', subNum);
         attachDrag(card, field);
         field.appendChild(card);
     }
 }
+
 
 
 function chooseCardsForSecret(rule) {

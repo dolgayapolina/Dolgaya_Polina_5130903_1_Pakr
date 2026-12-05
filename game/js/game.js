@@ -10,31 +10,10 @@ let touchDrag = null;
 let currentRule = null;
 
 
-function formatTime(sec) {
-    const m = String(Math.floor(sec / 60)).padStart(2, '0');
-    const s = String(sec % 60).padStart(2, '0');
-    return m + ':' + s;
-}
-
-function stopTimer() {
-    if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-    }
-}
-
-function clearRound() {
-    stopTimer();
-    if (winTimeout) {
-        clearTimeout(winTimeout); 
-        winTimeout = null;
-    }
-}
-
 function renderBoxes(levelNum, subNum) {
     const boxes = document.getElementById('boxes');
 
-    if (levelNum !== '1' && subNum !== '4'){
+    if (levelNum !== 1 && subNum !== '4'){
         const shuffled = [...COLORS].sort(() => Math.random() - 0.5);
 
         for (let i = 0; i < box_cnt; i++) {
@@ -391,29 +370,34 @@ function startLevel(levelNum, subNum) {
     let source = [];
     if (levelNum === '1')
     {
-        source =CARDS;
+        source = CARDS;
     }
     else 
     {
-        source =CARDS_ASSOC;
+        source = CARDS_ASSOC;
     }
     let selected = [...source].sort(() => Math.random() - 0.5).slice(0, card_cnt);
 
     renderBoxes(levelNum, subNum);
 
+    console.log(subNum);
+    console.log(levelNum);
     if (levelNum === '1') 
     {
-        if (subNum !== "4") {playLevel1(selected, field, subNum);}
+        console.log("Первый уровень")
+        if (subNum !== '4') {
+            console.log('Подуровень' + subNum);
+            playLevel1(selected, field, subNum);
+        }
         else {
+            const rule = [...RULES_COMBINATIONS].sort(() => Math.random() - 0.5)[0];
             
-        const rule = [...RULES_COMBINATIONS].sort(() => Math.random() - 0.5)[0];
-        
-        currentRule = rule;
+            currentRule = rule;
 
-        selected = chooseCardsForSecret(rule);
+            selected = chooseCardsForSecret(rule);
 
-        rule_item.innerHTML = rule_item.innerHTML + '<br><b>' + rule.text + '</b>';
-        playSecretLevel1(selected, field, subNum);
+            rule_item.innerHTML = rule_item.innerHTML + '<br><b>' + rule.text + '</b>';
+            playSecretLevel1(selected, field, subNum);
         }
     }
     else if (levelNum === '2') playLevel2(selected, field, subNum);
@@ -484,7 +468,6 @@ function createSublevels(game_block, level) {
         sublevel_item.addEventListener('click', (e) => {
             e.stopPropagation();
             startLevel(level.dataset.level, subNum);
-            console.log(level.dataset.level, subNum);
         });
 
         sublevels.appendChild(sublevel_item);

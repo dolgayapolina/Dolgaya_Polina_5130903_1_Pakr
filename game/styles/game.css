@@ -82,7 +82,12 @@
     padding: 1em;
     align-content: start;
 }
-
+.error-message {
+    grid-column: 1 / -1;      /* от первой до последней линии — вся ширина */
+    text-align: center;
+    color: var(--pink);
+    margin-top: 20px;
+}
 .card {
     min-width: 0;
     overflow: hidden;
