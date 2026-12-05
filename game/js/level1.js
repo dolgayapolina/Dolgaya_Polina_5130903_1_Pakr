@@ -1,0 +1,117 @@
+function playLevel1(selected, field, subNum) {
+    for (const item of selected) {
+        const card = createCard(item, '1', subNum);
+        attachDrag(card, field);
+        field.appendChild(card);
+    }
+}
+
+function playSecretLevel1(selected, field, subNum) {
+    for (const item of selected) {
+        const card = createCard(item, '1', subNum);
+        attachDrag(card, field);
+        field.appendChild(card);
+    }
+}
+
+
+function chooseCardsForSecret(rule) {
+    let right_cnt = 2 + Math.floor(Math.random() * 2);
+    
+    let wrong_cnt = 0; 
+    let right_cards = []
+    let wrong_cards = []
+    if (rule.type === 1)
+    {
+        wrong_cnt = 11;
+        for (const card of CARDS)
+        {
+            if (card.wordColor === rule.wordColor && card.font === rule.font && card.bg === rule.bg) 
+            {
+                right_cards.push(card);
+            }
+        }
+    }
+    else if (rule.type === 2)
+    {
+        wrong_cnt = card_cnt - right_cnt;
+        for (const card of CARDS)
+        {
+            if (card.wordColor === rule.wordColor && card.font === rule.font) 
+            {
+                right_cards.push(card);
+            }
+        }
+    }
+    else 
+    {
+        wrong_cnt = card_cnt - right_cnt;
+        for (const card of CARDS)
+        {
+            if (card.wordColor === rule.wordColor) 
+            {
+                right_cards.push(card);
+            }
+        }
+    }
+
+    right_cards = right_cards.sort(() => Math.random() - 0.5).slice(0, right_cnt);
+    wrong_cards = [...CARDS].sort(() => Math.random() - 0.5).slice(0, wrong_cnt);
+
+    let selected = [...right_cards, ...wrong_cards].sort(() => Math.random() - 0.5);
+
+    return selected;
+}
+
+function checkAnswersSecretLevel1(currentRule, boxList, fieldCards) {
+    console.log('checkAnswersSecretLevel1 вызвана', currentRule, boxList.length);
+    console.log('rule:', currentRule);
+    for (const card of boxList[0].querySelectorAll('.card')) {
+        console.log('card dataset:', card.dataset);
+    }
+
+    let right = 0;
+    let wrong = 0;
+    let unplaced = 0; 
+
+    for (const box of boxList) {
+        for (const card of box.querySelectorAll('.card')) {
+            if (currentRule.type === 1 && card.dataset.wordColor === currentRule.wordColor && card.dataset.font === currentRule.font && card.dataset.bg === currentRule.bg)
+            {
+                right++;
+                card.classList.add('card_right');
+            }
+            else if (currentRule.type === 2 && card.dataset.wordColor === currentRule.wordColor && card.dataset.font === currentRule.font)
+            {
+                right++;
+                card.classList.add('card_right');
+            }
+            else if (currentRule.type === 3 && card.dataset.wordColor === currentRule.wordColor)
+            {
+                right++;
+                card.classList.add('card_right');
+            }
+            else 
+            {
+                wrong++;
+                card.classList.add('card_wrong');
+            }
+        }
+    }
+    for (const card of fieldCards) {
+        if (currentRule.type === 1 && card.dataset.wordColor === currentRule.wordColor && card.dataset.font === currentRule.font && card.dataset.bg === currentRule.bg)
+        {
+            unplaced++;
+        }
+        else if (currentRule.type === 2 && card.dataset.wordColor === currentRule.wordColor && card.dataset.font === currentRule.font)
+        {
+            unplaced++;
+        }
+        else if (currentRule.type === 3 && card.dataset.wordColor === currentRule.wordColor)
+        {
+            unplaced++;
+        }
+    }
+
+    return [right, wrong, unplaced];
+}

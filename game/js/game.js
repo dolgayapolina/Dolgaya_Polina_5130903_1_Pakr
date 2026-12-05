@@ -1,4 +1,3 @@
-let box_cnt = 3;
 let draggedCard = null;
 let currentCard = null;
 let currentLevel = null;
@@ -8,44 +7,7 @@ let roundStart = null;
 let winTimeout = null;
 let openLevelEl = null;
 let touchDrag = null;
-
-
-const currentUser = localStorage.getItem('currentUser');
-if (!currentUser) {
-    window.location.href = 'auth.html';
-} 
-
-document.getElementById('hello').textContent = 'Привет, ' + currentUser;
-
-function loadUsers() {
-    const data = JSON.parse(localStorage.getItem('users') || '[]');
-    return Array.isArray(data) ? data : [];
-}
-
-function saveUsers(list) {
-    localStorage.setItem('users', JSON.stringify(list));
-}
-
-function getBestTime(level, sub) {
-    const u = loadUsers().find(x => x.login === currentUser);
-    if (!u) return null;
-    let best = null;
-    for (const r of u.stats) {
-        if (String(r.level) === String(level) && String(r.sub) === String(sub)) {
-            if (best === null || r.time < best) best = r.time;
-        }
-    }
-    return best;
-}
-
-function saveResult(level, sub, time) {
-    const users = loadUsers();
-    const u = users.find(x => x.login === currentUser);
-    if (!u) return;
-    u.stats.push({ level: level, sub: sub, time: time });
-    saveUsers(users);
-}
-
+let currentRule = null;
 
 
 function formatTime(sec) {
@@ -69,40 +31,54 @@ function clearRound() {
     }
 }
 
-function setDrift(card) {
-    card.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
-    card.style.setProperty('--dy', (Math.random() * 60 - 30) + 'px');
-    card.style.setProperty('--rot', (Math.random() * 30 - 15) + 'deg');
-    card.style.setProperty('--dur', (3 + Math.random() * 4) + 's');
-    card.classList.add('drift');
-}
-
-function renderBoxes() {
+function renderBoxes(levelNum, subNum) {
     const boxes = document.getElementById('boxes');
-    const shuffled = [...COLORS].sort(() => Math.random() - 0.5);
 
-    for (let i = 0; i < box_cnt; i++) {
-        const c = shuffled[i];
+    if (levelNum !== '1' && subNum !== '4'){
+        const shuffled = [...COLORS].sort(() => Math.random() - 0.5);
+
+        for (let i = 0; i < box_cnt; i++) {
+            const c = shuffled[i];
+            const box = document.createElement('div');
+            box.className = 'box';
+            box.dataset.color = c;
+            box.style.backgroundColor = SOFT_COLORS[c];
+
+            const title = document.createElement('span');
+            title.className = 'box_title';
+            title.textContent = COLOR_NAMES[c];
+
+            box.appendChild(title);
+
+            box.addEventListener('dragover', e => e.preventDefault());
+            box.addEventListener('drop', e => {
+                e.preventDefault();
+                if (draggedCard) {
+                    draggedCard.classList.remove('drift');
+                    box.appendChild(draggedCard);
+                    draggedCard = null;
+                }
+            });
+
+            boxes.appendChild(box);
+        }
+    }
+    if (levelNum === '1' && subNum === '4')
+    {
         const box = document.createElement('div');
         box.className = 'box';
-        box.dataset.color = c;
-        box.style.backgroundColor = SOFT_COLORS[c];
-
-        const title = document.createElement('span');
-        title.className = 'box_title';
-        title.textContent = COLOR_NAMES[c];
-
-        box.appendChild(title);
+        box.style.backgroundColor = SOFT_COLORS['grey'];
+        box.style.width = '50%';
 
         box.addEventListener('dragover', e => e.preventDefault());
-        box.addEventListener('drop', e => {
-            e.preventDefault();
-            if (draggedCard) {
-                draggedCard.classList.remove('drift');
-                box.appendChild(draggedCard);
-                draggedCard = null;
-            }
-        });
+            box.addEventListener('drop', e => {
+                e.preventDefault();
+                if (draggedCard) {
+                    draggedCard.classList.remove('drift');
+                    box.appendChild(draggedCard);
+                    draggedCard = null;
+                }
+            });
 
         boxes.appendChild(box);
     }
@@ -140,10 +116,18 @@ function createCard(item, levelNum, subNum) {
     card.style.backgroundColor = 'var(--' + item.bg + ')';
 
     if (subNum === '1') {
+        
         card.dataset.answer = (levelNum === '1') ? item.wordColor : item.assoc;
-    } else if (subNum === '2') {
+    } 
+    else if (subNum === '2') {
         card.dataset.answer = item.font;
-    } else {
+    } 
+    else if (subNum === '4' && levelNum === '1') {
+        card.dataset.wordColor = item.wordColor;
+        card.dataset.font = item.font;
+        card.dataset.bg = item.bg;
+    }
+    else {
         card.dataset.answer = item.bg;
     }
 
@@ -232,85 +216,6 @@ function attachDrag(card, field) {
     });
 }
 
-function playLevel1(selected, field, subNum) {
-    for (const item of selected) {
-        const card = createCard(item, '1', subNum);
-        attachDrag(card, field);
-        field.appendChild(card);
-    }
-}
-
-function playLevel2(selected, field, subNum) {
-    for (const item of selected) {
-        const card = createCard(item, '2', subNum);
-        attachDrag(card, field);
-        card.dataset.drift = 'yes';
-        setDrift(card);
-        field.appendChild(card);
-    }
-}
-
-function unpickCurrent() {
-    if (currentCard) {
-        currentCard.classList.remove('card_pick');
-        currentCard = null;
-    }
-}
-
-function playLevel3(selected, field, subNum) {
-    for (const item of selected) {
-        const card = createCard(item, '3', subNum);
-
-        card.addEventListener('click', function (e) {
-            e.stopPropagation();
-
-            if (card.parentElement !== field) {
-                field.appendChild(card);
-                card.classList.remove('card_pick');
-                return;
-            }
-
-            if (card.dataset.solved) {
-                if (currentCard === card) return;
-                unpickCurrent();
-                currentCard = card;
-                card.classList.add('card_pick');
-                return;
-            }
-
-            unpickCurrent();
-
-            const input = prompt('Расшифруй анаграмму: ' + card.textContent);
-            if (input === null) return;
-
-            if (input.trim().toUpperCase() === item.word.toUpperCase()) {
-                card.dataset.solved = 'yes';
-                card.textContent = item.word;
-                card.classList.remove('card_wrong');
-                card.classList.add('card_pick');
-                currentCard = card;
-            } else {
-                card.classList.add('card_wrong');
-                setTimeout(() => card.classList.remove('card_wrong'), 600);
-            }
-        });
-
-        field.appendChild(card);
-    }
-
-    field.addEventListener('click', unpickCurrent);
-
-    document.querySelectorAll('#boxes .box').forEach(function (box) {
-        box.addEventListener('click', function (e) {
-            e.stopPropagation();
-            if (!currentCard) return;
-            currentCard.classList.remove('card_pick');
-            box.appendChild(currentCard);
-            currentCard = null;
-        });
-    });
-}
-
 function topTable(level, subLevel) {
     const results = [];
     for (const u of loadUsers()) {
@@ -359,26 +264,34 @@ function checkAnswers() {
     let wrong = 0;
     let unplaced = 0; 
 
-    for (const c of document.querySelectorAll('.card')) {
-        c.classList.remove('card_right', 'card_wrong');
+    if (currentLevel === 1 && currentSub === '4')
+    {
+        let res = checkAnswersSecretLevel1(currentRule, boxList, fieldCards);
+        right = res[0];
+        wrong = res[1];
+        unplaced = res[2];
     }
+    else {
+        for (const c of document.querySelectorAll('.card')) {
+            c.classList.remove('card_right', 'card_wrong');
+        }
 
-    for (const box of boxList) {
-        for (const card of box.querySelectorAll('.card')) {
-            if (card.dataset.answer === box.dataset.color) {
-                right++;
-                card.classList.add('card_right');
-            } else {
-                wrong++;
-                card.classList.add('card_wrong');
+        for (const box of boxList) {
+            for (const card of box.querySelectorAll('.card')) {
+                if (card.dataset.answer === box.dataset.color) {
+                    right++;
+                    card.classList.add('card_right');
+                } else {
+                    wrong++;
+                    card.classList.add('card_wrong');
+                }
             }
         }
-    }
 
-    for (const card of fieldCards) {
-        if (boxColors.includes(card.dataset.answer)) unplaced++;
+        for (const card of fieldCards) {
+            if (boxColors.includes(card.dataset.answer)) unplaced++;
+        }
     }
-
     const resultEl = document.getElementById('result');
     resultEl.innerHTML =
         '<p class="result_text">' +
@@ -475,11 +388,34 @@ function startLevel(levelNum, subNum) {
     game_block.appendChild(field);
     game_block.appendChild(boxes);
 
-    const source = (levelNum === '1') ? CARDS : CARDS_ASSOC;
-    const selected = [...source].sort(() => Math.random() - 0.5).slice(0, 12);
+    let source = [];
+    if (levelNum === '1')
+    {
+        source =CARDS;
+    }
+    else 
+    {
+        source =CARDS_ASSOC;
+    }
+    let selected = [...source].sort(() => Math.random() - 0.5).slice(0, card_cnt);
 
-    renderBoxes();
-    if (levelNum === '1') playLevel1(selected, field, subNum);
+    renderBoxes(levelNum, subNum);
+
+    if (levelNum === '1') 
+    {
+        if (subNum !== "4") {playLevel1(selected, field, subNum);}
+        else {
+            
+        const rule = [...RULES_COMBINATIONS].sort(() => Math.random() - 0.5)[0];
+        
+        currentRule = rule;
+
+        selected = chooseCardsForSecret(rule);
+
+        rule_item.innerHTML = rule_item.innerHTML + '<br><b>' + rule.text + '</b>';
+        playSecretLevel1(selected, field, subNum);
+        }
+    }
     else if (levelNum === '2') playLevel2(selected, field, subNum);
     else playLevel3(selected, field, subNum);
 
@@ -528,6 +464,7 @@ function createSublevels(game_block, level) {
         sublevel_name.textContent = sub.sub_l_name;
 
         const sublevel_rule = document.createElement('p');
+        sublevel_rule.id = 'sublevel_rule';
         sublevel_rule.textContent = sub.rule;
 
         const best = getBestTime(level.dataset.level, subNum);
@@ -547,6 +484,7 @@ function createSublevels(game_block, level) {
         sublevel_item.addEventListener('click', (e) => {
             e.stopPropagation();
             startLevel(level.dataset.level, subNum);
+            console.log(level.dataset.level, subNum);
         });
 
         sublevels.appendChild(sublevel_item);

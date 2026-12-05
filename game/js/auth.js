@@ -34,7 +34,7 @@ function tryEnter() {
     }
 
     localStorage.setItem('currentUser', name);
-    location.href = '../html/game.html';
+    location.href = '../game/html/game.html';
 }
 
 document.getElementById('enter_btn').addEventListener('click', tryEnter);

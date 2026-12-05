@@ -1,4 +1,6 @@
-//Правила игры
+let box_cnt = 3;
+let card_cnt = 12;
+
 const RULES = {
     1: {
         name: 'Уровень 1',
@@ -6,7 +8,7 @@ const RULES = {
         sublevels: {
             1: {
                 sub_l_name: 'По смыслу',
-                rule: 'Разложи карточку по слову на ней: КРАСНЫЙ — в красный ящик'
+                rule: 'Разложи карточку по слову на ней'
             },
             2: {
                 sub_l_name: 'По цвету букв',
@@ -15,6 +17,10 @@ const RULES = {
             3: {
                 sub_l_name: 'По цвету фона',
                 rule: 'Смотри на фон карточки: слово и цвет букв — помехи'
+            },
+            4: {
+            sub_l_name: 'Секретный уровень',
+                rule: 'Найдите карточки где '
             }
         }
     },
@@ -69,7 +75,8 @@ const SOFT_COLORS = {
     red: 'rgba(217, 83, 79, 0.5)',
     blue: 'rgba(93, 173, 226, 0.5)',
     green: 'rgba(79, 157, 105, 0.5)',
-    yellow: 'rgba(241, 196, 15, 0.5)'
+    yellow: 'rgba(241, 196, 15, 0.5)',
+    grey: 'rgba(33, 32, 29, 0.5)'
 };
 
 
@@ -81,15 +88,20 @@ const WORDS = {
 };
 
 CARDS = [];
+RULES_COMBINATIONS = [];
 for (const wordColor of COLORS) {
     for (const font of COLORS) {
         for (const bg of COLORS) {
             if (wordColor === font && font === bg)  continue;
             if (font === bg) continue;
             CARDS.push({ word: WORDS[wordColor], wordColor: wordColor, font: font, bg: bg });
+            RULES_COMBINATIONS.push({text: 'Написано ' + WORDS[wordColor] + ', цвет шрифта ' + COLOR_NAMES[font] + ' и цвет фона ' + COLOR_NAMES[bg], type: 1, wordColor: wordColor, font: font, bg: bg});
         }
+        RULES_COMBINATIONS.push({text: 'Написано ' + WORDS[wordColor] + ' и цвет шрифта ' + COLOR_NAMES[font], type: 2, wordColor: wordColor, font: font});
     }
+    RULES_COMBINATIONS.push({text: 'Написано ' + WORDS[wordColor], type: 3, wordColor: wordColor});
 }
+
 
 const WORDS_ASSOC = {
     red:    ['томат', 'клубника', 'огонь', 'сердце', 'помада', 'кровь', 'вишня'],
