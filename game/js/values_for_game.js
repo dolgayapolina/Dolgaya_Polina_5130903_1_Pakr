@@ -39,6 +39,10 @@ const RULES = {
             3: {
                 sub_l_name: 'По цвету фона',
                 rule: 'По цвету фона перемести карточку со словом ассоциацией в нужный блок'
+            },
+            4: {
+                sub_l_name: 'Секретный уровень',
+                rule: 'Распределить карточки по принципу'
             }
         }
     },
@@ -96,6 +100,7 @@ for (const wordColor of COLORS) {
             if (font === bg) continue;
             CARDS.push({ word: WORDS[wordColor], wordColor: wordColor, font: font, bg: bg });
             RULES_COMBINATIONS.push({text: 'Написано "' + WORDS[wordColor] + '", цвет шрифта "' + COLOR_NAMES[font] + '" и цвет фона "' + COLOR_NAMES[bg] + '"', type: 1, wordColor: wordColor, font: font, bg: bg});
+            RULES_COMBINATIONS.push({text: 'Написано "' + WORDS[wordColor] + '" и цвет фона "' + COLOR_NAMES[bg] + '"', type: 4, wordColor: wordColor, bg: bg});
         }
         RULES_COMBINATIONS.push({text: 'Написано "' + WORDS[wordColor] + '" и цвет шрифта "' + COLOR_NAMES[font] + '"', type: 2, wordColor: wordColor, font: font});
     }
@@ -109,6 +114,37 @@ const WORDS_ASSOC = {
     yellow: ['лимон', 'солнце', 'банан', 'цыплёнок', 'подсолнух', 'песок', 'ананас'],
     blue:   ['небо', 'море', 'лёд', 'василёк', 'вода', 'голубь', 'кит'],
 };
+
+const FRUITS = [
+    { word: 'яблоко' }, { word: 'банан' }, { word: 'груша' },
+    { word: 'апельсин' }, { word: 'киви' }, { word: 'алыча' },
+    { word: 'слива' }, { word: 'айва' }, { word: 'ананас' },
+    { word: 'инжир' }, { word: 'урюк' }, { word: 'абрикос' }
+];
+
+const VEGETABLES = [
+    { word: 'морковь' }, { word: 'картофель' }, { word: 'капуста' },
+    { word: 'лук' }, { word: 'свёкла' }, { word: 'огурец' },
+    { word: 'помидор' }, { word: 'артишок' }, { word: 'укроп' },
+    { word: 'эндивий' }, { word: 'имбирь' }, { word: 'олива' }
+];
+
+const LIVE = [
+    { word: 'осёл' }, { word: 'собака' }, { word: 'дерево' },
+    { word: 'аист' }, { word: 'акула' }, { word: 'бабочка' },
+    { word: 'олень' }, { word: 'цветок' }, { word: 'человек' },
+    { word: 'уж' }, { word: 'трава' }, { word: 'утка' }
+];
+
+const NOT_LIVE = [
+    { word: 'камень' }, { word: 'автобус' }, { word: 'облако' },
+    { word: 'туча' }, { word: 'утюг' }, { word: 'окно' },
+    { word: 'экран' }, { word: 'робот' }, { word: 'юла' },
+    { word: 'телефон' }, { word: 'снег' }, { word: 'эскалатор' }
+];
+
+
+const LETTERS = ['а', 'о', 'е', 'н', 'т', 'с', 'р', 'в', 'л', 'к', 'м', 'д'];
 
 const CARDS_ASSOC = [];
 for (const assocColor of COLORS) {
@@ -124,5 +160,55 @@ for (const assocColor of COLORS) {
         } while (bg === font);
 
         CARDS_ASSOC.push({ word: word, assoc: assocColor, font: font, bg: bg });
+    }
+}
+
+
+const FULL = [...CARDS, ...CARDS_ASSOC, ...FRUITS, ...VEGETABLES, ...LIVE, ...NOT_LIVE]
+const RULES_TYPE = [
+    {
+        text: 'Распределите слова, которые начинаются с гласных и согласных букв',
+        type: 1,
+        box: [{ name: 'Начинается с гласной', right: [] }, { name: 'Начинается с согласной', right: [] }]
+    },
+    {
+        text: 'Распределите слова: живые и неживые предметы',
+        type: 2,
+        box: [{ name: 'Живое', right: LIVE.map(w => w.word) }, { name: 'Неживое', right: NOT_LIVE.map(w => w.word) }]
+    },
+    {
+        text: 'Распределите слова: есть повторяющаяся буква или все буквы разные',
+        type: 3,
+        box: [{ name: 'Есть повторяющаяся буква', right: [] }, { name: 'Все буквы разные', right: [] }]
+    },
+    {
+        text: 'Распределите слова: фрукты и овощи',
+        type: 4,
+        box: [{ name: 'Фрукты', right: FRUITS.map(w => w.word) }, { name: 'Овощи', right: VEGETABLES.map(w => w.word) }]
+    },
+    {
+        text: 'Распределите слова: содержат букву или не содержат',
+        type: 5,
+        box: [{ name: 'Содержит букву', right: [] }, { name: 'Не содержит букву', right: [] }]
+    }
+];
+
+const VOWELS = 'аеёиоуыэюя';
+
+// тип 1: гласная / согласная
+for (const w of FULL) {
+    if (VOWELS.includes(w.word[0].toLowerCase())) {
+        RULES_TYPE[0].box[0].right.push(w.word);
+    } else {
+        RULES_TYPE[0].box[1].right.push(w.word);
+    }
+}
+
+// тип 3: повторяющаяся буква / все разные
+for (const w of FULL) {
+    if (new Set(w.word.toLowerCase()).size < w.word.length) {
+        RULES_TYPE[2].box[0].right.push(w.word);
+    } else {
+        RULES_TYPE[2].box[1].right.push(w.word);
     }
 }

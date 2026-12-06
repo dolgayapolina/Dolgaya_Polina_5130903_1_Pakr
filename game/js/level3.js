@@ -5,9 +5,9 @@ function unpickCurrent() {
     }
 }
 
-function playLevel3(selected, field, subNum) {
+function playLevel3(selected, field) {
     for (const item of selected) {
-        const card = createCard(item, '3', subNum);
+        const card = createCard(item);
 
         card.addEventListener('click', function (e) {
             e.stopPropagation();

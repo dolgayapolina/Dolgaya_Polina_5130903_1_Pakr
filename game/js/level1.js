@@ -1,12 +1,12 @@
-function playLevel1(selected, field, subNum) {
+function playLevel1(selected, field) {
     for (const item of selected) {
-        const card = createCard(item, '1', subNum);
+        const card = createCard(item);
         attachDrag(card, field);
         field.appendChild(card);
     }
 }
 
-function playSecretLevel1(selected, field, subNum) {
+function playSecretLevel1(selected, field) {
     const u = loadUsers().find(x => x.login === currentUser);
     if (!u || !Array.isArray(u.stats)) {
         return;
@@ -30,7 +30,7 @@ function playSecretLevel1(selected, field, subNum) {
     }
 
     for (const item of selected) {
-        const card = createCard(item, '1', subNum);
+        const card = createCard(item);
         attachDrag(card, field);
         field.appendChild(card);
     }
@@ -38,40 +38,51 @@ function playSecretLevel1(selected, field, subNum) {
 
 
 
-function chooseCardsForSecret(rule) {
+function chooseCardsForSecret() {
     let right_cnt = 2 + Math.floor(Math.random() * 2);
     
     let wrong_cnt = 0; 
     let right_cards = []
     let wrong_cards = []
-    if (rule.type === 1)
+    if (currentRule.type === 1)
     {
         wrong_cnt = 11;
         for (const card of CARDS)
         {
-            if (card.wordColor === rule.wordColor && card.font === rule.font && card.bg === rule.bg) 
+            if (card.wordColor === currentRule.wordColor && card.font === currentRule.font && card.bg === currentRule.bg) 
             {
                 right_cards.push(card);
             }
         }
     }
-    else if (rule.type === 2)
+    else if (currentRule.type === 2)
     {
         wrong_cnt = card_cnt - right_cnt;
         for (const card of CARDS)
         {
-            if (card.wordColor === rule.wordColor && card.font === rule.font) 
+            if (card.wordColor === currentRule.wordColor && card.font === currentRule.font) 
             {
                 right_cards.push(card);
             }
         }
     }
-    else 
+    else if (currentRule.type === 3)
     {
         wrong_cnt = card_cnt - right_cnt;
         for (const card of CARDS)
         {
-            if (card.wordColor === rule.wordColor) 
+            if (card.wordColor === currentRule.wordColor) 
+            {
+                right_cards.push(card);
+            }
+        }
+    }
+    else if (currentRule.type === 4)
+    {
+        wrong_cnt = card_cnt - right_cnt;
+        for (const card of CARDS)
+        {
+            if (card.wordColor === currentRule.wordColor && card.bg === currentRule.bg) 
             {
                 right_cards.push(card);
             }
@@ -86,13 +97,7 @@ function chooseCardsForSecret(rule) {
     return selected;
 }
 
-function checkAnswersSecretLevel1(currentRule, boxList, fieldCards) {
-    console.log('checkAnswersSecretLevel1 вызвана', currentRule, boxList.length);
-    console.log('rule:', currentRule);
-    for (const card of boxList[0].querySelectorAll('.card')) {
-        console.log('card dataset:', card.dataset);
-    }
-
+function checkAnswersSecretLevel1(boxList, fieldCards) {
     let right = 0;
     let wrong = 0;
     let unplaced = 0; 
@@ -114,6 +119,11 @@ function checkAnswersSecretLevel1(currentRule, boxList, fieldCards) {
                 right++;
                 card.classList.add('card_right');
             }
+            else if (currentRule.type === 4 && card.dataset.wordColor === currentRule.wordColor && card.dataset.bg === currentRule.bg)
+            {
+                right++;
+                card.classList.add('card_right');
+            }
             else 
             {
                 wrong++;
@@ -131,6 +141,10 @@ function checkAnswersSecretLevel1(currentRule, boxList, fieldCards) {
             unplaced++;
         }
         else if (currentRule.type === 3 && card.dataset.wordColor === currentRule.wordColor)
+        {
+            unplaced++;
+        }
+        else if (currentRule.type === 4 && card.dataset.wordColor === currentRule.wordColor && card.dataset.bg === currentRule.bg)
         {
             unplaced++;
         }

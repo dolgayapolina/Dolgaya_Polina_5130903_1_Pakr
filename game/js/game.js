@@ -8,12 +8,63 @@ let winTimeout = null;
 let openLevelEl = null;
 let touchDrag = null;
 let currentRule = null;
+let currentLetter = null;
 
-
-function renderBoxes(levelNum, subNum) {
+function renderBoxes() {
     const boxes = document.getElementById('boxes');
+    if (currentLevel === '1' && currentSub === '4')
+    {
+        const box = document.createElement('div');
+        box.className = 'box';
+        box.style.backgroundColor = SOFT_COLORS['grey'];
+        box.style.width = '50%';
 
-    if (levelNum !== 1 && subNum !== '4'){
+        box.addEventListener('dragover', e => e.preventDefault());
+            box.addEventListener('drop', e => {
+                e.preventDefault();
+                if (draggedCard) {
+                    draggedCard.classList.remove('drift');
+                    box.appendChild(draggedCard);
+                    draggedCard = null;
+                }
+            });
+
+        boxes.appendChild(box);
+    }
+    else if (currentLevel === '2' && currentSub === '4')
+    {
+        for (let i = 0; i < 2; i++) {
+            const box = document.createElement('div');
+            box.className = 'box';
+            box.style.backgroundColor = SOFT_COLORS['grey'];
+            box.style.width = '40%';
+            const title = document.createElement('span');
+            title.className = 'box_title';
+            if (currentRule.type === 5)
+            {
+                title.textContent = currentRule.box[i].name + ' ' + currentLetter;
+            }
+            else 
+            {
+                title.textContent = currentRule.box[i].name;
+            }
+            box.appendChild(title);
+
+            box.addEventListener('dragover', e => e.preventDefault());
+            box.addEventListener('drop', e => {
+                e.preventDefault();
+                if (draggedCard) {
+                    draggedCard.classList.remove('drift');
+                    box.appendChild(draggedCard);
+                    draggedCard = null;
+                }
+            });
+
+            boxes.appendChild(box);
+        }
+    }
+    else 
+    {
         const shuffled = [...COLORS].sort(() => Math.random() - 0.5);
 
         for (let i = 0; i < box_cnt; i++) {
@@ -42,26 +93,6 @@ function renderBoxes(levelNum, subNum) {
             boxes.appendChild(box);
         }
     }
-    if (levelNum === '1' && subNum === '4')
-    {
-        const box = document.createElement('div');
-        box.className = 'box';
-        box.style.backgroundColor = SOFT_COLORS['grey'];
-        box.style.width = '50%';
-
-        box.addEventListener('dragover', e => e.preventDefault());
-            box.addEventListener('drop', e => {
-                e.preventDefault();
-                if (draggedCard) {
-                    draggedCard.classList.remove('drift');
-                    box.appendChild(draggedCard);
-                    draggedCard = null;
-                }
-            });
-
-        boxes.appendChild(box);
-    }
-
     boxes.addEventListener('click', e => e.stopPropagation());
 }
 
@@ -81,11 +112,11 @@ function shuffleLetters(word) {
 }
 
 
-function createCard(item, levelNum, subNum) {
+function createCard(item) {
     const card = document.createElement('div');
     card.className = 'card';
 
-    if(levelNum === '3') {
+    if(currentLevel === '3') {
         card.textContent = shuffleLetters(item.word);
     }
     else {
@@ -94,19 +125,30 @@ function createCard(item, levelNum, subNum) {
     card.style.color = 'var(--' + item.font + ')';
     card.style.backgroundColor = 'var(--' + item.bg + ')';
 
-    if (subNum === '1') {
+    if (currentSub === '1') 
+    {
         
-        card.dataset.answer = (levelNum === '1') ? item.wordColor : item.assoc;
+        card.dataset.answer = (currentLevel === '1') ? item.wordColor : item.assoc;
     } 
-    else if (subNum === '2') {
+    else if (currentSub === '2') 
+    {
         card.dataset.answer = item.font;
     } 
-    else if (subNum === '4' && levelNum === '1') {
+    else if (currentSub === '4' && currentLevel === '1') 
+    {
         card.dataset.wordColor = item.wordColor;
         card.dataset.font = item.font;
         card.dataset.bg = item.bg;
     }
-    else {
+    else if (currentSub === '4' && currentLevel === '2') 
+    {
+        card.dataset.wordColor = item.wordColor;
+        const randomBg = COLORS[Math.floor(Math.random() * COLORS.length)];
+        card.style.backgroundColor = 'var(--' + randomBg + ')';
+        card.style.color = 'var(--cream)';
+    }
+    else 
+    {
         card.dataset.answer = item.bg;
     }
 
@@ -243,14 +285,22 @@ function checkAnswers() {
     let wrong = 0;
     let unplaced = 0; 
 
-    if (currentLevel === 1 && currentSub === '4')
+    if (currentLevel === '1' && currentSub === '4')
     {
-        let res = checkAnswersSecretLevel1(currentRule, boxList, fieldCards);
+        let res = checkAnswersSecretLevel1(boxList, fieldCards);
         right = res[0];
         wrong = res[1];
         unplaced = res[2];
     }
-    else {
+    else if (currentLevel === '2' && currentSub === '4')
+    {
+        let res = checkAnswersSecretLevel2(boxList, fieldCards);
+        right = res[0];
+        wrong = res[1];
+        unplaced = res[2];
+    }
+    else 
+    {
         for (const c of document.querySelectorAll('.card')) {
             c.classList.remove('card_right', 'card_wrong');
         }
@@ -309,9 +359,8 @@ function checkAnswers() {
 
 
 function startLevel(levelNum, subNum) {
-    clearRound();
-    currentLevel = Number(levelNum);
-    currentSub = subNum;
+    currentLevel = String(levelNum);
+    currentSub = String(subNum);    
 
     const game_block = document.getElementById('game_block');
     game_block.innerHTML = ''; 
@@ -378,30 +427,69 @@ function startLevel(levelNum, subNum) {
     }
     let selected = [...source].sort(() => Math.random() - 0.5).slice(0, card_cnt);
 
-    renderBoxes(levelNum, subNum);
+    if (levelNum === '2' && subNum === '4'){}
+    else{
+        renderBoxes();
+    }
 
-    console.log(subNum);
-    console.log(levelNum);
+
     if (levelNum === '1') 
     {
-        console.log("Первый уровень")
-        if (subNum !== '4') {
-            console.log('Подуровень' + subNum);
-            playLevel1(selected, field, subNum);
+        if (subNum !== '4') 
+        {
+            playLevel1(selected, field);
         }
-        else {
+        else 
+        {
             const rule = [...RULES_COMBINATIONS].sort(() => Math.random() - 0.5)[0];
             
             currentRule = rule;
 
-            selected = chooseCardsForSecret(rule);
-
+            selected = chooseCardsForSecret();
+            
             rule_item.innerHTML = rule_item.innerHTML + '<br><b>' + rule.text + '</b>';
-            playSecretLevel1(selected, field, subNum);
+            playSecretLevel1(selected, field);
         }
     }
-    else if (levelNum === '2') playLevel2(selected, field, subNum);
-    else playLevel3(selected, field, subNum);
+    else if (levelNum === '2')
+    {
+        if (subNum !== '4')
+        {
+            playLevel2(selected, field);
+        }
+        else 
+        {
+
+            console.log('nkj')
+            const rule = [...RULES_TYPE].sort(() => Math.random() - 0.5)[0];
+            currentRule = rule;
+            if (currentRule.type === 5)
+            {
+                let letter = [...LETTERS].sort(() => Math.random() - 0.5)[0];
+                console.log(letter);
+                currentLetter = letter;
+                rule_item.innerHTML = rule_item.innerHTML + '<br><b>' + rule.text + '</b>';
+
+                RULES_TYPE[4].box[0].right = []; 
+                RULES_TYPE[4].box[1].right = [];
+                for (const w of FULL) {
+                    if (w.word.includes(currentLetter)) {
+                        RULES_TYPE[4].box[0].right.push(w.word);
+                    } else {
+                        RULES_TYPE[4].box[1].right.push(w.word);
+                    }
+                }
+            }
+            else
+            {
+                rule_item.innerHTML = rule_item.innerHTML + '<br><b>' + rule.text + '</b>';
+            }
+            renderBoxes();
+            selected = chooseCardsForSecret2();
+            playSecretLevel2(selected, field);
+        }
+    }
+    else playLevel3(selected, field);
 
     const controls = document.createElement('div');
     controls.id = 'controls';
@@ -428,10 +516,10 @@ function startLevel(levelNum, subNum) {
 }
 
 function Return() {
-    clearRound();
     currentLevel = null;
     currentSub = null;
     roundStart = null;
+    
     showLevelMenu(openLevelEl);
 }
 
