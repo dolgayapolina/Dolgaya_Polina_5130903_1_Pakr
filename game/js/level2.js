@@ -28,7 +28,7 @@ function chooseCardsForSecret2(){
     {
         selected = [...LIVE, ...NOT_LIVE].sort(() => Math.random() - 0.5).slice(0, card_cnt);
     }
-    else if (currentRule === 4)
+    else if (currentRule.type === 4)
     {
         selected = [...FRUITS, ...VEGETABLES].sort(() => Math.random() - 0.5).slice(0, card_cnt);
     }
