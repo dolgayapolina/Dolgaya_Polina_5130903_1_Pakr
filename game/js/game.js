@@ -9,10 +9,20 @@ let openLevelEl = null;
 let touchDrag = null;
 let currentRule = null;
 let currentLetter = null;
-
+let teaсherMode = false;
 
 let field = null;
 let idInput = null;
+
+const teacherCheck = document.getElementById('teacher_check');
+teacherCheck.addEventListener('change', function () {
+    if (teacherCheck.checked) {
+        teaсherMode = true;
+    } else {
+        teaсherMode = false;
+    }
+});
+
 
 function renderBoxes() {
     const boxes = document.getElementById('boxes');

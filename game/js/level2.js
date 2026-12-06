@@ -47,7 +47,7 @@ function playSecretLevel2(selected, field) {
         }
     }
 
-    if (passed.size < 3) {
+    if (passed.size < 3 && teaсherMode === false) {
         const error = document.createElement('p');
         error.textContent = 'Уровень недоступен. Пройдите предыдущие уровни';
         error.style.color = 'var(--pink)';
