@@ -10,6 +10,10 @@ let touchDrag = null;
 let currentRule = null;
 let currentLetter = null;
 
+
+let field = null;
+let idInput = null;
+
 function renderBoxes() {
     const boxes = document.getElementById('boxes');
     if (currentLevel === '1' && currentSub === '4')
@@ -111,13 +115,16 @@ function shuffleLetters(word) {
     return result;
 }
 
-
+let card_id = 1;
 function createCard(item) {
     const card = document.createElement('div');
     card.className = 'card';
 
     if(currentLevel === '3') {
-        card.textContent = shuffleLetters(item.word);
+        card.textContent = String(card_id) + ' ' + shuffleLetters(item.word);
+        card.dataset.id = String(card_id);
+        card.dataset.word = item.word;
+        card_id ++;
     }
     else {
         card.textContent =  item.word;
@@ -397,7 +404,7 @@ function startLevel(levelNum, subNum) {
         nums[1].textContent = String(total % 60).padStart(2, '0');
     }, 1000);
 
-    const field = document.createElement('div');
+    field = document.createElement('div');
     field.id = 'field';
     field.addEventListener('dragover', e => e.preventDefault());
     field.addEventListener('drop', e => {
@@ -408,6 +415,13 @@ function startLevel(levelNum, subNum) {
             draggedCard = null;
         }
     });
+
+    if (currentLevel === '3') {
+        field.style.position = 'relative';
+    } else {
+        field.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
+    }
+
     field.addEventListener('click', e => e.stopPropagation());
 
     const boxes = document.createElement('div');
@@ -459,14 +473,11 @@ function startLevel(levelNum, subNum) {
         }
         else 
         {
-
-            console.log('nkj')
             const rule = [...RULES_TYPE].sort(() => Math.random() - 0.5)[0];
             currentRule = rule;
             if (currentRule.type === 5)
             {
                 let letter = [...LETTERS].sort(() => Math.random() - 0.5)[0];
-                console.log(letter);
                 currentLetter = letter;
                 rule_item.innerHTML = rule_item.innerHTML + '<br><b>' + rule.text + '</b>';
 
@@ -489,7 +500,37 @@ function startLevel(levelNum, subNum) {
             playSecretLevel2(selected, field);
         }
     }
-    else playLevel3(selected, field);
+    else 
+    {
+        idInput = document.createElement('input');
+        idInput.id = 'id_input';
+        idInput.type = 'text';
+        idInput.inputMode = 'numeric';
+        idInput.placeholder = '№ карточки';
+
+        const statusBar = document.getElementById('status_bar');
+        statusBar.appendChild(idInput);
+
+        idInput.addEventListener('input', function () {
+            idInput.value = idInput.value.replace(/\D/g, '');
+        });
+        
+        idInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                selectCardById(idInput.value.trim());
+                idInput.value = '';
+                idInput.focus();
+            } else if (e.key === 'Escape') {
+                idInput.value = '';
+            }
+        });
+
+        idInput.style.display = 'inline-block';
+        idInput.value = '';
+        idInput.focus();
+
+        playLevel3(selected, field);
+    }
 
     const controls = document.createElement('div');
     controls.id = 'controls';
@@ -519,7 +560,7 @@ function Return() {
     currentLevel = null;
     currentSub = null;
     roundStart = null;
-    
+    card_id = 1;
     showLevelMenu(openLevelEl);
 }
 
