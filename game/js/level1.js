@@ -1,4 +1,4 @@
-function playLevel1(selected, field) {
+function playLevel1(selected) {
     for (const item of selected) {
         const card = createCard(item);
         attachDrag(card, field);
@@ -6,7 +6,7 @@ function playLevel1(selected, field) {
     }
 }
 
-function playSecretLevel1(selected, field) {
+function playSecretLevel1(selected) {
     const u = loadUsers().find(x => x.login === currentUser);
     if (!u || !Array.isArray(u.stats)) {
         return;
@@ -19,7 +19,7 @@ function playSecretLevel1(selected, field) {
         }
     }
 
-    if (passed.size < 3 && teaсherMode === false) {
+    if (passed.size < 3 && teacherMode === false) {
         const error = document.createElement('p');
         error.textContent = 'Уровень недоступен. Пройдите предыдущие уровни';
         error.style.color = 'var(--pink)';

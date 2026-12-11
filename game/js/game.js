@@ -9,19 +9,18 @@ let openLevelEl = null;
 let touchDrag = null;
 let currentRule = null;
 let currentLetter = null;
-let teaсherMode = false;
+let teacherMode = false;
 
 let field = null;
 let idInput = null;
 
 const teacherCheck = document.getElementById('teacher_check');
-teacherCheck.addEventListener('change', function () {
-    if (teacherCheck.checked) {
-        teaсherMode = true;
-    } else {
-        teaсherMode = false;
-    }
-});
+if (teacherCheck) {
+    teacherCheck.addEventListener('change', function () {
+        teacherMode = teacherCheck.checked;
+    });
+}
+
 
 
 function renderBoxes() {
@@ -260,18 +259,29 @@ function topTable(level, subLevel) {
         let best = null;
         for (const r of u.stats) {
             if (String(r.level) === String(level) && String(r.sub) === String(subLevel)) {
-                if (best === null || r.time < best) best = r.time;
+                if (level === '4') {
+                    if (best === null || r.time > best) best = r.time;
+                } else {
+                    if (best === null || r.time < best) best = r.time;
+                }
             }
         }
-        if (best !== null) results.push({ user: u.login, time: best });
+        if (best !== null) results.push({ user: u.login, value: best });
     }
-    results.sort(function (a, b) { return a.time - b.time; });
+
+    if (level === '4') {
+        results.sort(function (a, b) { return b.value - a.value; });
+    } else {
+        results.sort(function (a, b) { return a.value - b.value; });
+    }
 
     const table = document.createElement('table');
     table.className = 'result_top';
 
     const head = document.createElement('tr');
-    head.innerHTML = '<th>Пользователь</th><th>Время</th>';
+    head.innerHTML = (level === '4')
+        ? '<th>Пользователь</th><th>Очки</th>'
+        : '<th>Пользователь</th><th>Время</th>';
     table.appendChild(head);
 
     const top = results.slice(0, 5);
@@ -281,13 +291,25 @@ function topTable(level, subLevel) {
 
         const tdU = document.createElement('td');
         tdU.textContent = r.user;
+
         const tdT = document.createElement('td');
-        tdT.textContent = formatTime(r.time);
+        tdT.textContent = (level === '4') ? r.value : formatTime(r.value);
 
         tr.appendChild(tdU);
         tr.appendChild(tdT);
         table.appendChild(tr);
     }
+
+    if (top.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 2;
+        td.textContent = 'Рекордов пока нет';
+        td.style.textAlign = 'center';
+        tr.appendChild(td);
+        table.appendChild(tr);
+    }
+
     return table;
 }
 
@@ -392,14 +414,16 @@ function startLevel(levelNum, subNum) {
     name_item.textContent = RULES[levelNum].name + ' — ' + sub.sub_l_name;
 
     const rule_item = document.createElement('div');
+    rule_item.id = 'rule_item'
     rule_item.className = 'status_item';
     rule_item.textContent = sub.rule;
 
     const timer_item = document.createElement('div');
     timer_item.className = 'status_item';
-    timer_item.innerHTML = '<span class="timer_num">00</span><span class="timer_colon">:</span>' +
-        '<span class="timer_num">00</span>';
-
+    if (levelNum !== '4') {
+        timer_item.innerHTML = '<span class="timer_num">00</span><span class="timer_colon">:</span>' +
+            '<span class="timer_num">00</span>';
+    }
     status_bar.appendChild(name_item);
     status_bar.appendChild(rule_item);
     status_bar.appendChild(timer_item);
@@ -408,12 +432,13 @@ function startLevel(levelNum, subNum) {
     const nums = timer_item.querySelectorAll('.timer_num');
     roundStart = Date.now();
     const start = roundStart;
-    timerInterval = setInterval(() => {
+    
+    if (levelNum !== '4') {timerInterval = setInterval(() => {
         const total = Math.round((Date.now() - start) / 1000);
         nums[0].textContent = String(Math.floor(total / 60)).padStart(2, '0');
         nums[1].textContent = String(total % 60).padStart(2, '0');
     }, 1000);
-
+    }
     field = document.createElement('div');
     field.id = 'field';
     field.addEventListener('dragover', e => e.preventDefault());
@@ -440,6 +465,33 @@ function startLevel(levelNum, subNum) {
     game_block.appendChild(field);
     game_block.appendChild(boxes);
 
+
+    const controls = document.createElement('div');
+    controls.id = 'controls';
+
+    if (levelNum !== '4' && levelNum !== '5') {
+        const check_btn = document.createElement('button');
+        check_btn.id = 'check_btn';
+        check_btn.className = 'button';
+        check_btn.textContent = 'Проверить';
+        check_btn.addEventListener('click', checkAnswers);
+        controls.appendChild(check_btn);
+    }
+
+    const return_btn = document.createElement('button');
+    return_btn.id = 'return_btn';
+    return_btn.className = 'button';
+    return_btn.textContent = 'Назад';
+    return_btn.addEventListener('click', Return);
+    controls.appendChild(return_btn);
+
+    const result = document.createElement('div');
+    result.id = 'result';
+
+    game_block.appendChild(controls);
+    game_block.appendChild(result);
+
+
     let source = [];
     if (levelNum === '1')
     {
@@ -451,7 +503,7 @@ function startLevel(levelNum, subNum) {
     }
     let selected = [...source].sort(() => Math.random() - 0.5).slice(0, card_cnt);
 
-    if (levelNum === '2' && subNum === '4'){}
+    if (levelNum === '2' && subNum === '4' || levelNum === '4' || levelNum === '5'){}
     else{
         renderBoxes();
     }
@@ -461,7 +513,7 @@ function startLevel(levelNum, subNum) {
     {
         if (subNum !== '4') 
         {
-            playLevel1(selected, field);
+            playLevel1(selected);
         }
         else 
         {
@@ -472,14 +524,14 @@ function startLevel(levelNum, subNum) {
             selected = chooseCardsForSecret();
             
             rule_item.innerHTML = rule_item.innerHTML + '<br><b>' + rule.text + '</b>';
-            playSecretLevel1(selected, field);
+            playSecretLevel1(selected);
         }
     }
     else if (levelNum === '2')
     {
         if (subNum !== '4')
         {
-            playLevel2(selected, field);
+            playLevel2(selected);
         }
         else 
         {
@@ -507,10 +559,10 @@ function startLevel(levelNum, subNum) {
             }
             renderBoxes();
             selected = chooseCardsForSecret2();
-            playSecretLevel2(selected, field);
+            playSecretLevel2(selected);
         }
     }
-    else 
+    else if (levelNum === '3')
     {
         idInput = document.createElement('input');
         idInput.id = 'id_input';
@@ -524,49 +576,27 @@ function startLevel(levelNum, subNum) {
         idInput.addEventListener('input', function () {
             idInput.value = idInput.value.replace(/\D/g, '');
         });
-        
-        idInput.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-                selectCardById(idInput.value.trim());
-                idInput.value = '';
-                idInput.focus();
-            } else if (e.key === 'Escape') {
-                idInput.value = '';
-            }
-        });
 
         idInput.style.display = 'inline-block';
         idInput.value = '';
         idInput.focus();
 
-        playLevel3(selected, field);
+        playLevel3(selected);
     }
-
-    const controls = document.createElement('div');
-    controls.id = 'controls';
-
-    const check_btn = document.createElement('button');
-    check_btn.id = 'check_btn';
-    check_btn.className = 'button';
-    check_btn.textContent = 'Проверить';
-    check_btn.addEventListener('click', checkAnswers);
-    controls.appendChild(check_btn);
-
-    const return_btn = document.createElement('button');
-    return_btn.id = 'return_btn';
-    return_btn.className = 'button';
-    return_btn.textContent = 'Назад';
-    return_btn.addEventListener('click', Return);
-    controls.appendChild(return_btn);
-
-    const result = document.createElement('div');
-    result.id = 'result';
-
-    game_block.appendChild(controls);
-    game_block.appendChild(result);
+    else if (levelNum === '4') {
+        playLevel4();
+    }
+    else if (levelNum === '5') {
+        playLevel5();
+    }
+    requestAnimationFrame(() => {
+        game_block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
 }
 
 function Return() {
+    if (typeof stopLevel4 === 'function') stopLevel4();
+    if (typeof stopLevel5 === 'function') stopLevel5();
     currentLevel = null;
     currentSub = null;
     roundStart = null;
@@ -592,13 +622,20 @@ function createSublevels(game_block, level) {
 
         const best = getBestTime(level.dataset.level, subNum);
         const sublevel_static = document.createElement('p');
-        if (best !== null)
-        {
-            sublevel_static.textContent = 'Лучшее время: ' + formatTime(best);
-        }
-        else
-        {
-            sublevel_static.textContent = 'Еще не играли';
+        if (best !== null) {
+            if (level.dataset.level === '4') {
+                let maxScore = 0;
+                for (const u of loadUsers()) {
+                    for (const r of u.stats) {
+                        if (String(r.level) === '4' && String(r.sub) === String(subNum)) {
+                            if (r.time > maxScore) maxScore = r.time;
+                        }
+                    }
+                }
+                sublevel_static.textContent = 'Лучший счёт: ' + maxScore;
+            } else {
+                sublevel_static.textContent = 'Лучшее время: ' + formatTime(best);
+            }
         }
         sublevel_item.appendChild(sublevel_name);
         sublevel_item.appendChild(sublevel_rule);
@@ -607,6 +644,7 @@ function createSublevels(game_block, level) {
         sublevel_item.addEventListener('click', (e) => {
             e.stopPropagation();
             startLevel(level.dataset.level, subNum);
+            console.log(level.dataset.level);
         });
 
         sublevels.appendChild(sublevel_item);

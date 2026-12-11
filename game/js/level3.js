@@ -115,7 +115,7 @@ function openCard(card) {
 }
 
 
-function playLevel3(selected, field) {
+function playLevel3(selected) {
     field.classList.add('chaos');
 
     for (const item of selected) {
