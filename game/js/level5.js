@@ -121,6 +121,12 @@ function placeLineWords() {
     linePolyline.setAttribute('stroke-linecap', 'round');
     linePolyline.setAttribute('stroke-linejoin', 'round');
     lineSvg.appendChild(linePolyline);
+
+    lineSvg.style.position = 'absolute';
+    lineSvg.style.top = '0';
+    lineSvg.style.left = '0';
+    lineSvg.style.pointerEvents = 'none';
+    lineSvg.style.zIndex = '1';
 }
 
 function getWordCenter(wordEl) {
@@ -346,12 +352,6 @@ function playLevel5() {
     currentCategories = [...LINE_CATEGORIES].sort(() => Math.random() - 0.5).slice(0, Number(currentSub));
     addRule();
     placeLineWords();
-
-    lineSvg.style.position = 'absolute';
-    lineSvg.style.top = '0';
-    lineSvg.style.left = '0';
-    lineSvg.style.pointerEvents = 'none';
-    lineSvg.style.zIndex = '1';
 
     field.addEventListener('mousedown', startLine);
     field.addEventListener('mousemove', moveMouse);

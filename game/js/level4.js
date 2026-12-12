@@ -74,7 +74,7 @@ function spawnWord() {
         type: item.type,                   
         x: startX,
         y: -el.offsetHeight - 10,
-        speed: BASKET_FALL_SPEED
+        speed: BASKET_FALL_SPEED * (1 + Math.random() * 0.8)
     };
     fallingWords.push(wordObj);
 
@@ -121,6 +121,40 @@ function basketRect(b) {
 function rectsOverlap(a, b) {
     return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
+function createSparkles(x, y) {
+    // Количество звездочек в салюте
+    const count = 8; 
+    
+    for (let i = 0; i < count; i++) {
+        const star = document.createElement('img');
+        star.src = '../images/spark.png';
+        star.className = 'sparkle';
+        
+        star.style.left = x + 'px';
+        star.style.top = y + 'px';
+        
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 80 + Math.random() * 80;
+        
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance - 60; 
+        
+        star.style.setProperty('--tx', tx + 'px');
+        star.style.setProperty('--ty', ty + 'px');
+        
+        field.appendChild(star);
+    
+        setTimeout(() => star.remove(), 1000);
+    }
+}
+
+function shakeBasket(basket) {
+    const wrap = basket.parentElement;
+    wrap.classList.add('shake');
+    setTimeout(() => {
+        wrap.classList.remove('shake');
+    }, 400);
+}
 
 function basketLoop(now) {
     if (!basketGameActive) return;
@@ -152,11 +186,22 @@ function basketLoop(now) {
         const wr = wordRect(w);
 
         if (activeBasket && rectsOverlap(wr, basketRect(activeBasket))) {
+            
             if (w.type === activeBasket.dataset.type)
             {
+                const wrap = activeBasket.parentElement;
+                const basketCenterX = wrap.x + activeBasket.offsetLeft + (activeBasket.offsetWidth / 2);
+                
+                const captionH = wrap.offsetHeight - activeBasket.offsetTop - activeBasket.offsetHeight;
+                const basketCenterY = fieldH - captionH - BASKET_ACTIVE_LIFT - (activeBasket.offsetHeight / 2);
+
+                createSparkles(basketCenterX, basketCenterY);
                 addScore(1);
             }
-            else {addScore(-1);}
+            else {
+                addScore(-1);
+                shakeBasket(activeBasket);
+            }
             caught = true;
         }
         
