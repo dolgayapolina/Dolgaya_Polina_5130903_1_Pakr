@@ -424,19 +424,13 @@
 .basket_active {
     transform: translateY(-10px) scaleX(1.35);
     z-index: 3;
-    transition: transform 0.15s ease; /* добавь для плавного возврата */
+    transition: transform 0.15s ease; 
 }
 
-/* Тряска обертки */
 .basket_wrap.shake {
     animation: shakeError 0.4s ease-in-out;
 }
 
-/* Опционально: пока трясется, красим в красный */
-.basket_wrap.shake .basket {
-    border-color: var(--red) !important;
-    color: var(--red) !important;
-}
 .basket_wrap.shake .basket_title {
     color: var(--red) !important;
 }
