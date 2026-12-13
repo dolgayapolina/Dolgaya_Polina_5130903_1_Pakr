@@ -637,6 +637,9 @@ function createSublevels(game_block, level) {
                 sublevel_static.textContent = 'Лучшее время: ' + formatTime(best);
             }
         }
+        else{
+            sublevel_static.textContent = 'Результатов ещё нет';
+        }
         sublevel_item.appendChild(sublevel_name);
         sublevel_item.appendChild(sublevel_rule);
         sublevel_item.appendChild(sublevel_static);

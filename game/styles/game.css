@@ -288,7 +288,7 @@
     flex: 1 1 8em;
     max-width: 16em;
     min-height: 6.5em;
-    max-height: 16vh;
+    height: auto;
     overflow-y: auto;
     padding: 0.5em;
     border-radius: 1.2em;
